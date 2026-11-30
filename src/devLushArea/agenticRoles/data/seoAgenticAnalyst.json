@@ -1,17 +1,17 @@
 [
   {
     "id": "seo-day1",
-    "course": "SEO Agentic Analyst",
+    "course": "Senior SEO Engineer & Analyst",
     "roleDomain": "seo",
     "day": 1,
-    "day_title": "Day 01: SERP Intent & Semantic Gap Auditing",
-    "chapter_title": "SERP Intent & Semantic Gap Auditing",
+    "day_title": "Day 01: SERP Intent Decomposition & Embedding Entity Gap Engineering",
+    "chapter_title": "SERP Intent Decomposition & Embedding Entity Gap Engineering",
     "labComponentId": "seo-day1-serp-intent",
-    "difficulty": "easy",
-    "estimatedMinutes": 25,
+    "difficulty": "medium",
+    "estimatedMinutes": 35,
     "prerequisites": [
-      "Foundations of Search Engine Indexing",
-      "Basic Keyword Clustering"
+      "SERP Feature APIs & Intent Taxonomies",
+      "Dense Vector Embeddings & Entity Extraction"
     ],
     "tags": [
       "seo",
@@ -37,7 +37,7 @@
     ],
     "theory_content": {
       "title": "Autonomous SERP Decomposition & Intent Modeling",
-      "content": "Modern search engines employ neural rankers that prioritize contextual relevance over keyword density. An SEO Agentic Analyst configures multi-agent scrapers to continuously evaluate query intent shifts, identify semantic entity gaps, and trigger automated content restructuring.",
+      "content": "Modern search engines employ neural rankers that prioritize contextual relevance over keyword density. A Senior SEO Engineer & Analyst configures multi-agent scrapers to continuously evaluate query intent shifts, identify semantic entity gaps, and trigger automated content restructuring.",
       "practical_takeaway": "Always cluster keywords by intent archetype first before generating content briefs.",
       "analogy": "Like an airport information desk that knows whether a traveler wants a quick ticket kiosk (transactional) or a detailed museum guide (informational).",
       "industry_case_study": "When HubSpot noticed their CRM query ranking drop, an automated intent audit revealed Google had shifted from favoring definition articles to interactive CRM demo sandboxes. Replatforming the page restored #1 ranking in 14 days.",
@@ -60,31 +60,31 @@
         "id": "seo-ex-101",
         "componentId": "seo-day1-serp-intent",
         "dayNumber": 1,
-        "difficulty": "easy",
-        "title": "Audit SERP Competitor Intent Archetype",
-        "prompt": "An autonomous SEO agent scraped the top 10 search results for the target query: 'Enterprise Cloud Backup Cost Comparison'. Review the intent classification output.",
-        "question": "What is the primary search intent archetype for this query, and what format should the agent produce?",
+        "difficulty": "medium",
+        "title": "Architect SERP Intent Classifier & SSR Format Alignment",
+        "prompt": "Your automated SERP pipeline scraped the top 10 organic results for 'Enterprise Cloud Backup Cost Comparison' (14,200/mo): 8 rank interactive SSR comparison tables and 2 rank server-rendered TCO calculators, while your current #14 page is a static 4,200-word narrative blog post.",
+        "question": "How should a Senior SEO Engineer & Analyst re-architect the page template and intent pipeline?",
         "options": [
-          "Transactional: Generate a single product checkout page with a 'Buy Now' button",
-          "Commercial Investigation: Generate a comparative feature breakdown with interactive cost calculator matrix",
-          "Navigational: Redirect the user to the vendor's login portal",
-          "Informational Pure: Write a 10,000-word history of magnetic tape storage"
+          "Expand the narrative blog post to 8,000 words with higher TF-IDF keyword density to out-write competitors",
+          "Replatform the URL to a Commercial Investigation template with an SSR comparative feature matrix, interactive TCO calculator, and clean HTML table markup",
+          "Render the pricing calculator exclusively via client-side JavaScript behind an authentication wall so competitors cannot scrape it",
+          "Split the single URL into four separate thin blog posts targeting minor synonym variations"
         ],
-        "answer": "Commercial Investigation: Generate a comparative feature breakdown with interactive cost calculator matrix",
+        "answer": "Replatform the URL to a Commercial Investigation template with an SSR comparative feature matrix, interactive TCO calculator, and clean HTML table markup",
         "correctAnswerIndex": 1,
-        "explanation": "Queries containing 'Cost Comparison' indicate Commercial Investigation. Searchers are comparing solutions before purchasing, demanding side-by-side matrices and interactive pricing calculators rather than simple checkout or historical theory.",
+        "explanation": "SERP composition proves Commercial Investigation intent demanding structured comparison tables and interactive TCO estimation. Server-rendering the comparison matrix ensures immediate crawlability and semantic table extraction while matching searcher expectations.",
         "wrong_answer_feedback": [
           {
-            "option": "Transactional: Generate a single product checkout page with a 'Buy Now' button",
-            "feedback": "Users querying comparison terms are not ready for instant checkout; they are evaluating alternatives."
+            "option": "Expand the narrative blog post to 8,000 words with higher TF-IDF keyword density to out-write competitors",
+            "feedback": "Adding prose length and keyword repetition does not fix a fundamental SERP format mismatch."
           },
           {
-            "option": "Navigational: Redirect the user to the vendor's login portal",
-            "feedback": "Navigational intent is for brand searches like 'Dropbox login', not broad market comparison queries."
+            "option": "Render the pricing calculator exclusively via client-side JavaScript behind an authentication wall so competitors cannot scrape it",
+            "feedback": "Gating core commercial content behind auth or unrendered CSR prevents Googlebot from indexing the comparison data."
           },
           {
-            "option": "Informational Pure: Write a 10,000-word history of magnetic tape storage",
-            "feedback": "This ignores the commercial buying intent and fails to provide pricing or feature comparison."
+            "option": "Split the single URL into four separate thin blog posts targeting minor synonym variations",
+            "feedback": "Splitting one commercial intent cluster into multiple URLs creates keyword cannibalization and dilutes authority."
           }
         ],
         "tags": [
@@ -157,27 +157,31 @@
         "id": "seo-ex-102",
         "componentId": "seo-day1-serp-intent",
         "dayNumber": 1,
-        "difficulty": "easy",
-        "title": "Remediate Missing Entity Vector Gap",
-        "prompt": "Vector embeddings comparison reveals our draft is missing the entities: 'Ransomware Immutability', 'S3 Glacier Deep Archive', and 'RPO/RTO SLAs' which appear in 100% of top 3 ranking competitors.",
-        "question": "How should the autonomous agent update the content brief generation prompt?",
+        "difficulty": "medium",
+        "title": "Close Semantic Entity Vector Gaps via Structured Brief Schemas",
+        "prompt": "Embedding & NER comparison against the top 3 ranking pages reveals our draft has 0.61 cosine coverage and completely omits 'Ransomware Immutability', 'S3 Glacier Deep Archive', and 'RPO/RTO SLAs', which co-occur across 100% of top-3 SERP competitors.",
+        "question": "How should the Senior SEO Engineer update the automated content-brief pipeline?",
         "options": [
-          "Repeat the keyword 'Ransomware' 50 times in white text on a white background",
-          "Inject dedicated technical subsections addressing Ransomware Immutability, cold storage tiers, and RPO/RTO SLA benchmarks into the content schema",
-          "Delete the competitor pages via a DDoS attack",
-          "Ignore the missing entities and publish the draft unchanged"
+          "Append the three missing terms into the HTML `<meta name='keywords'>` tag and footer glossary",
+          "Inject structured technical subsections with entity benchmarks, tier tables, and RPO/RTO SLA definitions into the brief schema and enforce a >=0.85 entity-coverage CI check",
+          "Tune the TF-IDF script to repeat the head keyword 'cloud backup' 3x more often to compensate for missing subtopics",
+          "Publish the draft unchanged and rely on external backlinks to overcome topical incompleteness"
         ],
-        "answer": "Inject dedicated technical subsections addressing Ransomware Immutability, cold storage tiers, and RPO/RTO SLA benchmarks into the content schema",
+        "answer": "Inject structured technical subsections with entity benchmarks, tier tables, and RPO/RTO SLA definitions into the brief schema and enforce a >=0.85 entity-coverage CI check",
         "correctAnswerIndex": 1,
-        "explanation": "Modern semantic rankers require high entity coverage. Explicitly addressing critical domain entities aligns the page with user expectations and search engine Knowledge Graph nodes.",
+        "explanation": "Neural search rankers evaluate topical entity completeness and contextual depth. Automating structured entity subsections with a pre-publish coverage gate aligns the page with Knowledge Graph expectations without keyword stuffing.",
         "wrong_answer_feedback": [
           {
-            "option": "Repeat the keyword 'Ransomware' 50 times in white text on a white background",
-            "feedback": "Keyword stuffing and hidden text are severe black-hat violations that trigger manual Google penalties."
+            "option": "Append the three missing terms into the HTML `<meta name='keywords'>` tag and footer glossary",
+            "feedback": "Google ignores meta keywords completely, and disconnected footer terms do not satisfy topical depth."
           },
           {
-            "option": "Ignore the missing entities and publish the draft unchanged",
-            "feedback": "Publishing with semantic entity gaps ensures the page will fail to outrank comprehensive competitor content."
+            "option": "Tune the TF-IDF script to repeat the head keyword 'cloud backup' 3x more often to compensate for missing subtopics",
+            "feedback": "Repetitive head-term density triggers over-optimization signals while leaving the core semantic entity gap unaddressed."
+          },
+          {
+            "option": "Publish the draft unchanged and rely on external backlinks to overcome topical incompleteness",
+            "feedback": "Even high-DR domains struggle to hold top-3 spots when missing mandatory domain entities expected by searchers."
           }
         ],
         "tags": [
@@ -191,17 +195,17 @@
   },
   {
     "id": "seo-day2",
-    "course": "SEO Agentic Analyst",
+    "course": "Senior SEO Engineer & Analyst",
     "roleDomain": "seo",
     "day": 2,
-    "day_title": "Day 02: Schema Graph & JSON-LD Entity Extraction",
-    "chapter_title": "Schema Graph & JSON-LD Entity Extraction",
+    "day_title": "Day 02: Linked JSON-LD @graph & Knowledge Graph Entity Engineering",
+    "chapter_title": "Linked JSON-LD @graph & Knowledge Graph Entity Engineering",
     "labComponentId": "seo-day2-schema-graph",
-    "difficulty": "medium",
-    "estimatedMinutes": 35,
+    "difficulty": "hard",
+    "estimatedMinutes": 40,
     "prerequisites": [
-      "Day 01: SERP Intent & Semantic Gap Auditing",
-      "JSON-LD Structure"
+      "JSON-LD @graph & RDF Entity Resolution",
+      "CI/CD Structured Data Validation"
     ],
     "tags": [
       "seo",
@@ -220,7 +224,7 @@
     ],
     "theory_content": {
       "title": "Autonomous Knowledge Graph Entity Structuring",
-      "content": "Modern AI search engines use structured linked data to construct knowledge graphs. An SEO Agentic Analyst validates and generates nested Schema.org JSON-LD scripts that explicitly declare entity relationships.",
+      "content": "Modern AI search engines use structured linked data to construct knowledge graphs. A Senior SEO Engineer & Analyst validates and generates nested Schema.org JSON-LD scripts that explicitly declare entity relationships.",
       "practical_takeaway": "Always connect nested entities using `@id` references rather than disjoint flat objects.",
       "analogy": "Like providing a family tree where every relationship is explicitly labeled with birth certificates rather than loose names.",
       "industry_case_study": "When a major software review aggregator deployed fully connected nested Product and AggregateRating JSON-LD graphs with author verified @ids, search click-through rate jumped 31% from star rating Rich Snippets.",
@@ -330,22 +334,60 @@
             }
           }
         }
+      },
+      {
+        "id": "seo-ex-202",
+        "componentId": "seo-day2-schema-graph",
+        "dayNumber": 2,
+        "difficulty": "hard",
+        "title": "Resolve Conflicting Dual JSON-LD Blocks Across SSR & CMS Plugins",
+        "prompt": "A production audit reveals every product page outputs two conflicting `Product` JSON-LD `<script>` tags: a legacy CMS plugin emits stale 2024 prices (`$29`), while the React SSR layer emits live `$49` offers via `@graph`. Google Search Console flags Merchant listing price mismatches.",
+        "question": "How should the Senior SEO Engineer eliminate structured-data drift permanently?",
+        "options": [
+          "Disable the legacy plugin's schema emitter, emit a single authoritative server-rendered `@graph` JSON-LD payload sourced from the live pricing API, and add a Playwright/CI schema diff assertion",
+          "Keep both JSON-LD blocks and add `data-priority='high'` to the newer `<script>` tag",
+          "Move the `$49` JSON-LD injection to a delayed `setTimeout` client script after hydration",
+          "Strip `offers` from JSON-LD completely so Google scrapes prices from CSS classes instead"
+        ],
+        "answer": "Disable the legacy plugin's schema emitter, emit a single authoritative server-rendered `@graph` JSON-LD payload sourced from the live pricing API, and add a Playwright/CI schema diff assertion",
+        "correctAnswerIndex": 0,
+        "explanation": "Duplicate conflicting entities cause Google to distrust or drop Merchant and Product rich results. Consolidating onto one SSR `@graph` sourced from the canonical pricing API with a CI assertion prevents future regressions.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Keep both JSON-LD blocks and add `data-priority='high'` to the newer `<script>` tag",
+            "feedback": "Search engines do not recognize custom `data-priority` attributes on JSON-LD script tags."
+          },
+          {
+            "option": "Move the `$49` JSON-LD injection to a delayed `setTimeout` client script after hydration",
+            "feedback": "Delayed client-side schema risks being missed during initial crawl and still leaves the stale `$29` SSR block in the DOM."
+          },
+          {
+            "option": "Strip `offers` from JSON-LD completely so Google scrapes prices from CSS classes instead",
+            "feedback": "Removing `offers` disqualifies the URL from Product & Merchant price rich results."
+          }
+        ],
+        "tags": [
+          "json-ld",
+          "ssr-schema",
+          "ci-validation"
+        ],
+        "nature": "technical_execution"
       }
     ]
   },
   {
     "id": "seo-day3",
-    "course": "SEO Agentic Analyst",
+    "course": "Senior SEO Engineer & Analyst",
     "roleDomain": "seo",
     "day": 3,
-    "day_title": "Day 03: Programmatic Link Graph & PageRank Flow",
-    "chapter_title": "Programmatic Link Graph & PageRank Flow",
+    "day_title": "Day 03: Directed Link Graph & Sparse-Matrix PageRank Engineering",
+    "chapter_title": "Directed Link Graph & Sparse-Matrix PageRank Engineering",
     "labComponentId": "seo-day3-link-graph",
-    "difficulty": "medium",
-    "estimatedMinutes": 35,
+    "difficulty": "hard",
+    "estimatedMinutes": 40,
     "prerequisites": [
-      "Day 02: Schema Graph",
-      "Directed Graph Principles"
+      "Directed Graph Algorithms & Power Iteration",
+      "Crawl Depth & Internal Link Topology"
     ],
     "tags": [
       "seo",
@@ -364,7 +406,7 @@
     ],
     "theory_content": {
       "title": "Directed Internal Link Architecture & Equity Flow",
-      "content": "Internal link architecture dictates how search engine bots discover content and how PageRank equity is distributed. An SEO Agentic Analyst uses graph algorithms to detect orphan nodes, eliminate internal redirect chains, and maximize equity delivery to high-margin URLs.",
+      "content": "Internal link architecture dictates how search engine bots discover content and how PageRank equity is distributed. A Senior SEO Engineer & Analyst uses graph algorithms to detect orphan nodes, eliminate internal redirect chains, and maximize equity delivery to high-margin URLs.",
       "practical_takeaway": "Never allow high-intent commercial pages to sit deeper than 3 clicks from the root domain.",
       "analogy": "Like a municipal water distribution system where main aqueducts must feed high-demand commercial districts without dead-end pipes.",
       "industry_case_study": "By building an autonomous internal link optimizer that injected contextual links from top 100 blog posts to deep product categories, an enterprise SaaS platform grew organic trial signups by 44% in 3 months.",
@@ -481,22 +523,60 @@
             }
           }
         }
+      },
+      {
+        "id": "seo-ex-302",
+        "componentId": "seo-day3-link-graph",
+        "dayNumber": 3,
+        "difficulty": "hard",
+        "title": "Eliminate JS-Only Navigation Traps & Deep Pagination Bottlenecks",
+        "prompt": "A headless crawl of a 90,000-SKU marketplace reveals category pagination uses `<button onClick={loadMore}>` without `<a href>` links, leaving 68,000 product URLs at crawl depth > 7 or completely undiscoverable via HTML links.",
+        "question": "Which front-end architecture change restores full crawl discovery and PageRank flow?",
+        "options": [
+          "Keep `<button onClick>` and rely exclusively on a single flat XML sitemap for all 90,000 SKUs",
+          "Replace button-only pagination with crawlable `<a href='?page=N'>` pagination plus semantic subcategory hubs that cap maximum product click depth at <= 4",
+          "Load all 90,000 SKU links onto page 1 inside a hidden `display:none` container",
+          "Add `rel='nofollow'` to all pagination links to conserve PageRank on page 1"
+        ],
+        "answer": "Replace button-only pagination with crawlable `<a href='?page=N'>` pagination plus semantic subcategory hubs that cap maximum product click depth at <= 4",
+        "correctAnswerIndex": 1,
+        "explanation": "Googlebot discovers links via standard `<a href>` elements, not JS `onClick` handlers. Pairing crawlable paginated `<a href>` links with logical subcategory hubs keeps click depth shallow and distributes internal PageRank efficiently.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Keep `<button onClick>` and rely exclusively on a single flat XML sitemap for all 90,000 SKUs",
+            "feedback": "XML sitemaps aid discovery but do not pass internal PageRank or contextual anchor equity."
+          },
+          {
+            "option": "Load all 90,000 SKU links onto page 1 inside a hidden `display:none` container",
+            "feedback": "Massive hidden DOM link dumps destroy page performance, dilute link equity, and risk spam flags."
+          },
+          {
+            "option": "Add `rel='nofollow'` to all pagination links to conserve PageRank on page 1",
+            "feedback": "Nofollowing pagination severs discovery paths to deeper products and wastes PageRank."
+          }
+        ],
+        "tags": [
+          "crawl-depth",
+          "pagination",
+          "js-seo"
+        ],
+        "nature": "technical_execution"
       }
     ]
   },
   {
     "id": "seo-day4",
-    "course": "SEO Agentic Analyst",
+    "course": "Senior SEO Engineer & Analyst",
     "roleDomain": "seo",
     "day": 4,
-    "day_title": "Day 04: Core Web Vitals & Hydration Profiling",
-    "chapter_title": "Core Web Vitals & Hydration Profiling",
+    "day_title": "Day 04: Core Web Vitals, SSR Streaming & Hydration Budget Engineering",
+    "chapter_title": "Core Web Vitals, SSR Streaming & Hydration Budget Engineering",
     "labComponentId": "seo-day4-web-vitals",
     "difficulty": "hard",
     "estimatedMinutes": 45,
     "prerequisites": [
-      "Day 03: Link Graph",
-      "Browser Rendering Pipeline"
+      "Browser Critical Rendering Path & CrUX p75 Telemetry",
+      "React SSR Streaming & Selective Hydration"
     ],
     "tags": [
       "seo",
@@ -517,7 +597,7 @@
     ],
     "theory_content": {
       "title": "Technical Performance as a Ranking & Conversion Vector",
-      "content": "Google's Page Experience signals directly impact mobile ranking algorithms. An SEO Agentic Analyst diagnoses performance bottlenecks, optimizes image preloading headers, and isolates render-blocking JavaScript chunks.",
+      "content": "Google's Page Experience signals directly impact mobile ranking algorithms. A Senior SEO Engineer & Analyst diagnoses performance bottlenecks, optimizes image preloading headers, and isolates render-blocking JavaScript chunks.",
       "practical_takeaway": "Prioritize server-side rendering (SSR) or static generation with lazy hydration for content-first pages.",
       "analogy": "Like a shop that opens its front doors instantly so customers can view products, rather than making them wait for the entire backroom inventory to finish being counted.",
       "industry_case_study": "When Vodafone improved their LCP by 31%, they saw an 8% increase in sales and a measurable improvement in organic search visibility across competitive mobile search terms.",
@@ -541,26 +621,30 @@
         "componentId": "seo-day4-web-vitals",
         "dayNumber": 4,
         "difficulty": "hard",
-        "title": "Diagnose Mobile LCP Spike and INP Failure",
-        "prompt": "An autonomous performance monitoring agent detected an LCP spike to 4.8s on mobile devices. Trace inspection reveals a 2.4MB client-side JS bundle hydrating below-the-fold carousel components.",
-        "question": "What architectural change should the agent propose to bring LCP below the 2.5s threshold?",
+        "title": "Diagnose Mobile CrUX LCP Spike & Hydration INP Failure",
+        "prompt": "CrUX p75 telemetry flags a mobile LCP regression to 4.8s and INP to 340ms (TTFB is 410ms). Trace profiling shows the hero image has `loading='lazy'` and a monolithic 2.4MB JS bundle blocks the main thread for 1.8s hydrating below-the-fold carousels.",
+        "question": "Which front-end performance architecture change brings both LCP (<2.5s) and INP (<200ms) back within budget?",
         "options": [
-          "Disable all CSS styling across the website",
-          "Convert the hero banner to a responsive WebP/AVIF with `<link rel='preload'>` and code-split the carousel component to hydrate only on scroll",
-          "Increase the server CPU core count while keeping the monolithic 2.4MB bundle unchanged",
-          "Switch from HTTPS back to HTTP to reduce SSL handshake latency"
+          "Keep `loading='lazy'` on the hero banner and increase CDN origin CPU cores to cut TTFB by 50ms",
+          "Serve the hero as responsive AVIF/WebP with `fetchpriority='high'` + `<link rel='preload'>` (removing `loading='lazy'`), and code-split/defer hydration of below-the-fold interactive islands",
+          "Inline the entire 2.4MB JavaScript bundle inside `<head>` so it finishes downloading in one TCP round trip",
+          "Move the hero image into a CSS `background-image` loaded by a third-party JavaScript tag"
         ],
-        "answer": "Convert the hero banner to a responsive WebP/AVIF with `<link rel='preload'>` and code-split the carousel component to hydrate only on scroll",
+        "answer": "Serve the hero as responsive AVIF/WebP with `fetchpriority='high'` + `<link rel='preload'>` (removing `loading='lazy'`), and code-split/defer hydration of below-the-fold interactive islands",
         "correctAnswerIndex": 1,
-        "explanation": "Preloading the LCP element with modern image compression (WebP/AVIF) and deferring/code-splitting non-critical client-side bundles unblocks the main browser thread, immediately cutting LCP under 2.5s and improving INP.",
+        "explanation": "Lazy-loading the LCP element delays image discovery, while monolithic client hydration locks the main thread and spikes INP. High-priority preloading of the compressed hero plus deferred island hydration unblocks both LCP and INP.",
         "wrong_answer_feedback": [
           {
-            "option": "Increase the server CPU core count while keeping the monolithic 2.4MB bundle unchanged",
-            "feedback": "Server CPU does not fix client-side browser execution bottlenecks on mobile devices parsing 2.4MB of JavaScript."
+            "option": "Keep `loading='lazy'` on the hero banner and increase CDN origin CPU cores to cut TTFB by 50ms",
+            "feedback": "TTFB is already healthy (410ms); server CPU cannot fix client-side lazy-load delays or 1.8s main-thread JS hydration blocking."
           },
           {
-            "option": "Switch from HTTPS back to HTTP to reduce SSL handshake latency",
-            "feedback": "Downgrading to HTTP destroys user security and triggers instant Google security penalties in Chrome."
+            "option": "Inline the entire 2.4MB JavaScript bundle inside `<head>` so it finishes downloading in one TCP round trip",
+            "feedback": "Inlining 2.4MB of render-blocking JS in `<head>` catastrophically inflates HTML download and first-paint latency."
+          },
+          {
+            "option": "Move the hero image into a CSS `background-image` loaded by a third-party JavaScript tag",
+            "feedback": "Hiding the LCP asset behind JS/CSS delays browser preload scanner discovery and worsens LCP."
           }
         ],
         "tags": [
@@ -612,22 +696,60 @@
             }
           }
         }
+      },
+      {
+        "id": "seo-ex-402",
+        "componentId": "seo-day4-web-vitals",
+        "dayNumber": 4,
+        "difficulty": "hard",
+        "title": "Eliminate CrUX CLS Layout Shifts on Ad & Promo Banners",
+        "prompt": "Field CrUX data shows CLS jumped from 0.03 to 0.29 on mobile article templates after Marketing added a dynamic top announcement banner and late-loading product cards without explicit aspect ratios.",
+        "question": "What CSS/DOM engineering fix eliminates the layout shift without removing the components?",
+        "options": [
+          "Reserve explicit `min-height` / `aspect-ratio` containers in SSR CSS for banners and media slots, use `font-display: swap` with size-adjusted fallback metrics, and animate overlays using `transform` instead of layout reflow",
+          "Delay rendering the entire article body with `opacity: 0` for 3 seconds until ads finish loading",
+          "Remove all viewport `<meta>` tags so mobile browsers zoom out to desktop layout",
+          "Switch from PNG to SVG for the announcement banner text without reserving container height"
+        ],
+        "answer": "Reserve explicit `min-height` / `aspect-ratio` containers in SSR CSS for banners and media slots, use `font-display: swap` with size-adjusted fallback metrics, and animate overlays using `transform` instead of layout reflow",
+        "correctAnswerIndex": 0,
+        "explanation": "CLS is caused by unexpected geometry shifts after first paint. Reserving deterministic box dimensions in SSR CSS and compositing animations with `transform` keeps CLS well below 0.10.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Delay rendering the entire article body with `opacity: 0` for 3 seconds until ads finish loading",
+            "feedback": "Hiding the main content for 3 seconds destroys LCP (>3.5s) and user experience."
+          },
+          {
+            "option": "Remove all viewport `<meta>` tags so mobile browsers zoom out to desktop layout",
+            "feedback": "Breaking mobile viewport scaling fails mobile usability and hurts mobile rankings."
+          },
+          {
+            "option": "Switch from PNG to SVG for the announcement banner text without reserving container height",
+            "feedback": "Image format does not prevent layout shift when the container height expands dynamically after paint."
+          }
+        ],
+        "tags": [
+          "cls",
+          "cwv",
+          "ssr-layout"
+        ],
+        "nature": "pipeline_optimization"
       }
     ]
   },
   {
     "id": "seo-day5",
-    "course": "SEO Agentic Analyst",
+    "course": "Senior SEO Engineer & Analyst",
     "roleDomain": "seo",
     "day": 5,
-    "day_title": "Day 05: Agentic Content Generation & Canonical Guardrails",
-    "chapter_title": "Agentic Content Generation & Canonical Guardrails",
+    "day_title": "Day 05: Edge Canonical Governance & Faceted Indexation Architecture",
+    "chapter_title": "Edge Canonical Governance & Faceted Indexation Architecture",
     "labComponentId": "seo-day5-content-optimizer",
     "difficulty": "hard",
     "estimatedMinutes": 50,
     "prerequisites": [
-      "Day 01 - Day 04 SEO Milestones",
-      "LLM Hallucination Guardrails"
+      "Edge Middleware, HTTP Caching & Parameter Normalization",
+      "LLM Grounding & Entity Verification Guardrails"
     ],
     "tags": [
       "seo",
@@ -732,6 +854,1520 @@
             "searchIntent": "transactional"
           }
         }
+      },
+      {
+        "id": "seo-ex-502",
+        "componentId": "seo-day5-content-optimizer",
+        "dayNumber": 5,
+        "difficulty": "hard",
+        "title": "Resolve robots.txt Disallow vs. Meta Noindex Deadlock",
+        "prompt": "Over 180,000 parameterized sort/filter URLs (`?sort=price_asc&in_stock=1`) are already indexed in Google. An engineer proposes adding BOTH `Disallow: /*?sort=` in `robots.txt` AND `<meta name='robots' content='noindex,follow'>` on the same day.",
+        "question": "Why does deploying both simultaneously fail to de-index the 180,000 URLs, and what is the correct staged engineering rollout?",
+        "options": [
+          "Blocking in `robots.txt` prevents Googlebot from ever crawling the page to see the `noindex` directive; first allow crawling with `noindex,follow` (or consolidate canonicals) until GSC confirms index count drops, then apply `robots.txt` Disallow to lock down crawl budget",
+          "Googlebot reads `<meta name='robots'>` tags even when `robots.txt` disallows crawling, so deploying both immediately is optimal",
+          "Serve HTTP 503 Service Unavailable on all `?sort=` URLs permanently to force instant de-indexation",
+          "Add the 180,000 parameterized URLs to the primary XML sitemap with `<priority>0.0</priority>`"
+        ],
+        "answer": "Blocking in `robots.txt` prevents Googlebot from ever crawling the page to see the `noindex` directive; first allow crawling with `noindex,follow` (or consolidate canonicals) until GSC confirms index count drops, then apply `robots.txt` Disallow to lock down crawl budget",
+        "correctAnswerIndex": 0,
+        "explanation": "A `robots.txt` Disallow stops Googlebot from fetching the HTML/HTTP headers where `noindex` lives, leaving already-indexed URLs stuck as 'Indexed, though blocked by robots.txt'. De-index first via crawlable `noindex` or canonical consolidation, then block future crawl waste.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Googlebot reads `<meta name='robots'>` tags even when `robots.txt` disallows crawling, so deploying both immediately is optimal",
+            "feedback": "Googlebot strictly obeys `robots.txt` and never fetches HTML or HTTP `X-Robots-Tag` headers on disallowed URLs."
+          },
+          {
+            "option": "Serve HTTP 503 Service Unavailable on all `?sort=` URLs permanently to force instant de-indexation",
+            "feedback": "HTTP 503 signals temporary server overload, causing Googlebot to slow site-wide crawling rather than cleanly de-indexing."
+          },
+          {
+            "option": "Add the 180,000 parameterized URLs to the primary XML sitemap with `<priority>0.0</priority>`",
+            "feedback": "Google ignores `<priority>` and treats URLs in XML sitemaps as canonical indexation candidates."
+          }
+        ],
+        "tags": [
+          "robots-txt",
+          "noindex",
+          "faceted-navigation"
+        ],
+        "nature": "technical_execution"
+      }
+    ]
+  },
+  {
+    "id": "seo-day8",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 8,
+    "day_title": "Day 08: Server Log Analysis, Crawl Budget & Indexation Engineering",
+    "chapter_title": "Server Log Analysis, Crawl Budget & Indexation Engineering",
+    "labComponentId": "seo-day8-crawl-budget-log-analysis",
+    "difficulty": "medium",
+    "estimatedMinutes": 40,
+    "prerequisites": [
+      "Day 05: Canonical Guardrails",
+      "HTTP Status Codes & Robots Protocol"
+    ],
+    "tags": [
+      "seo",
+      "crawl-budget",
+      "log-analysis",
+      "robots-txt",
+      "xml-sitemap",
+      "indexation"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Googlebot Crawl Budget Efficiency",
+        "definition": "The ratio of search engine bot requests spent on high-value 200 OK indexable pages versus wasted hits on traps, soft-404s, and redirect chains.",
+        "elaboration": "At 100k–1M+ URLs, server access logs reveal exactly where Googlebot spends its finite crawl capacity before ranking signals are even evaluated.",
+        "industry_application": "Reclaiming 50%+ wasted crawl budget lets enterprise sites get new commercial pages discovered and indexed in hours instead of weeks."
+      },
+      {
+        "concept": "XML Sitemap Lastmod & Robots.txt Governance",
+        "definition": "Coordinating clean, partitioned XML sitemaps containing only 200 OK canonical URLs with precise robots.txt disallow rules.",
+        "elaboration": "Accurate `<lastmod>` timestamps and clean status codes guide Googlebot toward fresh high-revenue templates while blocking infinite parameter spaces.",
+        "industry_application": "Prevents crawl starvation on large marketplaces, SaaS directories, and publishing networks scaling toward 1M monthly organic visits."
+      }
+    ],
+    "theory_content": {
+      "title": "Server Log Forensics & Crawl Capacity Optimization",
+      "content": "Scaling a website toward one million monthly organic visits fails when search bots burn crawl capacity on non-indexable traps. A Senior SEO Engineer & Analyst parses raw server logs to isolate soft-404 loops, prune multi-hop redirect chains, and enforce clean XML sitemap governance so Googlebot focuses on revenue-driving URLs.",
+      "practical_takeaway": "Audit verified Googlebot server logs weekly; keep 200 OK canonical hits above 85% of total crawl volume.",
+      "analogy": "Like an express courier fleet that wastes half its fuel driving into dead-end alleys instead of delivering packages to open storefronts.",
+      "industry_case_study": "A B2B software marketplace with 450,000 URLs discovered 62% of Googlebot hits went to expired calendar archives and 302 chains. Blocking the calendar trap via robots.txt and serving HTTP 410 on permanently deleted listings lifted indexed money pages by 38% and organic traffic by 210,000 visits/month.",
+      "card_titles": [
+        "1. Log-Level Bot Telemetry",
+        "2. Trap & Status Pruning",
+        "3. Sitemap Precision"
+      ],
+      "card_a": "Verified Googlebot server logs expose real crawl allocation across URL templates, status codes, and response latency.",
+      "card_b": "Replacing soft-404s with true 404/410 codes and blocking infinite filter traps stops crawl budget exhaustion.",
+      "card_c": "Partitioned XML sitemaps containing only canonical 200 OK URLs with accurate lastmod dates accelerate fresh discovery.",
+      "highlight": [
+        "burn crawl capacity on non-indexable traps",
+        "isolate soft-404 loops",
+        "clean XML sitemap governance"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-801",
+        "componentId": "seo-day8-crawl-budget-log-analysis",
+        "dayNumber": 8,
+        "difficulty": "medium",
+        "title": "Reclaim Crawl Budget from Infinite Calendar & Soft-404 Traps",
+        "prompt": "Server log analysis of 1.8M daily Googlebot hits shows 41% hitting `/events/calendar?year=2034&month=11` infinite pagination URLs and 18% returning HTTP 200 on empty 'No results found' search pages (soft-404s).",
+        "question": "What combined remediation should the autonomous technical SEO agent deploy first?",
+        "options": [
+          "Disallow infinite calendar query paths in `robots.txt`, return true HTTP 404/410 or `noindex` on zero-result pages, and purge non-200 URLs from XML sitemaps",
+          "Add every calendar year through 2099 into the XML sitemap so Google finishes crawling them faster",
+          "Rate-limit Googlebot with HTTP 429 responses on the homepage to save server CPU",
+          "Convert all empty search pages into 302 redirects pointing to `/login`"
+        ],
+        "answer": "Disallow infinite calendar query paths in `robots.txt`, return true HTTP 404/410 or `noindex` on zero-result pages, and purge non-200 URLs from XML sitemaps",
+        "correctAnswerIndex": 0,
+        "explanation": "Blocking infinite calendar spaces at the crawl layer via `robots.txt` stops bot loops immediately, while serving true 404/410 or `noindex` eliminates soft-404 index bloat and frees crawl capacity for indexable money pages.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Add every calendar year through 2099 into the XML sitemap so Google finishes crawling them faster",
+            "feedback": "Adding low-value infinite URLs to sitemaps actively worsens crawl budget waste and dilutes sitemap trust."
+          },
+          {
+            "option": "Rate-limit Googlebot with HTTP 429 responses on the homepage to save server CPU",
+            "feedback": "Throttling Googlebot on core pages triggers a site-wide crawl rate reduction and delays indexation of revenue pages."
+          },
+          {
+            "option": "Convert all empty search pages into 302 redirects pointing to `/login`",
+            "feedback": "Redirecting empty pages to a login wall creates soft-404 signals and traps bots in authentication redirects."
+          }
+        ],
+        "tags": [
+          "crawl-budget",
+          "log-analysis",
+          "soft-404",
+          "robots-txt"
+        ],
+        "nature": "technical_execution",
+        "logs": [
+          {
+            "timestamp": "08:00:01",
+            "level": "info",
+            "message": "LOG_PARSER: Ingested 1,840,000 reverse-DNS verified Googlebot requests (24h window)."
+          },
+          {
+            "timestamp": "08:00:02",
+            "level": "error",
+            "message": "CRAWL_TRAP: 41.2% of bot hits consumed by /events/calendar?year=* infinite query space."
+          },
+          {
+            "timestamp": "08:00:03",
+            "level": "warn",
+            "message": "SOFT_404: 18.4% of crawled /search/* URLs return HTTP 200 with zero-result body."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "analyze_googlebot_server_logs",
+            "args": {
+              "windowHours": 24,
+              "verifyReverseDns": true
+            },
+            "purpose": "Quantify crawl budget waste by URL template and HTTP status"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "Enterprise Crawl Budget Optimization",
+            "searchVolume": 9600,
+            "searchIntent": "informational",
+            "crawlBudgetAudit": {
+              "dailyBotHits": 1840000,
+              "wastedCrawlPct": 64,
+              "indexableRatioPct": 36,
+              "statusBreakdown": [
+                { "code": "200 (Indexable)", "label": "Canonical Money & Editorial URLs", "sharePct": 36, "status": "healthy" },
+                { "code": "200 (Soft-404)", "label": "Zero-Result Internal Search Pages", "sharePct": 18, "status": "critical" },
+                { "code": "301/302 Chains", "label": "Multi-Hop Legacy Redirects", "sharePct": 14, "status": "warn" },
+                { "code": "Trap Queries", "label": "Infinite Calendar & Facet Permutations", "sharePct": 32, "status": "critical" }
+              ],
+              "templateTraps": [
+                { "pattern": "/events/calendar?year=*", "botHitsPerDay": 758000, "indexedUrls": 142000, "recommendedAction": "Disallow in robots.txt + prune internal calendar links" },
+                { "pattern": "/search?q=*", "botHitsPerDay": 338000, "indexedUrls": 89000, "recommendedAction": "Serve HTTP 404/noindex on zero-result pages" },
+                { "pattern": "/product-legacy/*", "botHitsPerDay": 257000, "indexedUrls": 12400, "recommendedAction": "Flatten 3-hop redirect chains to direct 301" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-802",
+        "componentId": "seo-day8-crawl-budget-log-analysis",
+        "dayNumber": 8,
+        "difficulty": "medium",
+        "title": "Fix XML Sitemap Lastmod Poisoning",
+        "prompt": "The CMS regenerates the XML sitemap nightly and overwrites every URL's `<lastmod>` tag to today's timestamp, even for 120,000 articles untouched since 2023.",
+        "question": "Why does falsifying `<lastmod>` harm indexation velocity, and how should the agent fix it?",
+        "options": [
+          "Google ignores `<lastmod>` signals once it detects systematic inaccuracies; bind `<lastmod>` strictly to meaningful content or schema mutations",
+          "Set `<priority>1.0</priority>` on all 120,000 URLs to force daily crawling",
+          "Delete all XML sitemaps and rely exclusively on social media shares for discovery",
+          "Add `<changefreq>always</changefreq>` to every static legal page"
+        ],
+        "answer": "Google ignores `<lastmod>` signals once it detects systematic inaccuracies; bind `<lastmod>` strictly to meaningful content or schema mutations",
+        "correctAnswerIndex": 0,
+        "explanation": "Google explicitly uses `<lastmod>` only when it is consistently verifiable. Updating it only on substantive content, pricing, or structured-data changes restores high-priority recrawling for genuinely updated pages.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Set `<priority>1.0</priority>` on all 120,000 URLs to force daily crawling",
+            "feedback": "Google ignores `<priority>` and `<changefreq>` tags completely; setting everything to 1.0 has zero effect."
+          },
+          {
+            "option": "Delete all XML sitemaps and rely exclusively on social media shares for discovery",
+            "feedback": "Removing sitemaps eliminates a vital canonical discovery channel for large sites."
+          },
+          {
+            "option": "Add `<changefreq>always</changefreq>` to every static legal page",
+            "feedback": "Google does not honor `<changefreq>`, and misleading metadata degrades crawl prioritization."
+          }
+        ],
+        "tags": [
+          "xml-sitemap",
+          "lastmod",
+          "indexation"
+        ],
+        "nature": "pipeline_optimization"
+      }
+    ]
+  },
+  {
+    "id": "seo-day9",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 9,
+    "day_title": "Day 09: Programmatic SEO (pSEO) Architecture & Anti-Thin Quality Gates",
+    "chapter_title": "Programmatic SEO (pSEO) Architecture & Anti-Thin Quality Gates",
+    "labComponentId": "seo-day9-programmatic-seo-architecture",
+    "difficulty": "hard",
+    "estimatedMinutes": 45,
+    "prerequisites": [
+      "Day 01: SERP Intent Auditing",
+      "Day 08: Crawl Budget Engineering"
+    ],
+    "tags": [
+      "seo",
+      "programmatic-seo",
+      "pseo",
+      "thin-content",
+      "scaled-content-abuse",
+      "quality-gates"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Unique Data Value-Add Threshold",
+        "definition": "A quantitative pre-indexation gate requiring every programmatic landing page to surface unique proprietary records, interactive tools, or verifiable comparisons.",
+        "elaboration": "Prevents Google's Scaled Content Abuse and doorway-page demotions by ensuring pSEO templates solve distinct long-tail intents rather than swapping city or keyword strings.",
+        "industry_application": "Powers authentic 1M+ monthly traffic engines like Zapier integrations, Wise currency converters, and NerdWallet calculators."
+      },
+      {
+        "concept": "Dynamic Index/Noindex Quarantine",
+        "definition": "Automated conditional indexing rules that mark sparse programmatic pages `noindex,follow` until they cross minimum data richness and search demand thresholds.",
+        "elaboration": "Keeps site-wide helpfulness scores high by preventing thousands of empty or near-duplicate combinations from diluting domain trust.",
+        "industry_application": "Allows rapid programmatic expansion across 50,000+ long-tail queries without triggering site-wide core quality demotions."
+      }
+    ],
+    "theory_content": {
+      "title": "Scaling Authentic Long-Tail Traffic with Programmatic Quality Gates",
+      "content": "Reaching one million authentic organic visits monthly often pairs authoritative editorial hubs with programmatic SEO templates targeting structured long-tail demand. A Senior SEO Engineer & Analyst enforces unique data value-add thresholds, blocks doorway-page keyword swaps, and applies dynamic noindex quarantine so only genuinely useful pages enter the search index.",
+      "practical_takeaway": "Never index a programmatic page unless it contains proprietary data, unique entity comparisons, or interactive utility that cannot be answered by a parent hub.",
+      "analogy": "Like an airport flight board where every destination page shows live gate, weather, and delay data rather than copy-pasting the same generic travel paragraph with only the city name swapped.",
+      "industry_case_study": "A B2B integration platform generated 42,000 app-to-app pages but saw indexation stall at 19%. After an agentic quality gate quarantined 28,000 zero-trigger pairs as `noindex` and enriched the remaining 14,000 pages with live webhook templates and workflow benchmarks, organic signups grew 3.4x to 480,000 monthly visits.",
+      "card_titles": [
+        "1. Structured Demand Matrix",
+        "2. Data Density Gates",
+        "3. Dynamic Noindex Control"
+      ],
+      "card_a": "Map high-intent long-tail modifiers (integrations, pricing tiers, calculators) where searchers expect structured answers.",
+      "card_b": "Enforce minimum unique data density and proprietary benchmarks before any programmatic template is eligible for indexing.",
+      "card_c": "Automatically quarantine sparse or zero-inventory combinations with noindex until real data populates the page.",
+      "highlight": [
+        "unique data value-add thresholds",
+        "blocks doorway-page keyword swaps",
+        "dynamic noindex quarantine"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-901",
+        "componentId": "seo-day9-programmatic-seo-architecture",
+        "dayNumber": 9,
+        "difficulty": "hard",
+        "title": "Enforce Programmatic SEO Quality Gate Before Launch",
+        "prompt": "Your growth team proposes publishing 35,000 programmatic pages for `/integrations/{appA}-to-{appB}`. Telemetry shows 22,000 pairs have 0 active webhook templates and only swap the app names in identical boilerplate paragraphs.",
+        "question": "How should the SEO agent configure the programmatic publishing pipeline to capture authentic long-tail traffic safely?",
+        "options": [
+          "Publish and force-index all 35,000 pages immediately so Googlebot can sort out which ones rank",
+          "Use an LLM to paraphrase the boilerplate 35,000 times with synonyms while keeping 0 real templates",
+          "Index only the 13,000 pairs with verified live workflows, unique trigger matrices, and real user recipes; set `noindex,follow` on sparse pairs until data exists",
+          "Block the entire `/integrations/` directory in `robots.txt` permanently"
+        ],
+        "answer": "Index only the 13,000 pairs with verified live workflows, unique trigger matrices, and real user recipes; set `noindex,follow` on sparse pairs until data exists",
+        "correctAnswerIndex": 2,
+        "explanation": "Google's Scaled Content Abuse policy penalizes templated boilerplate and synonym-spun pages with no unique value. Gating indexation on verified proprietary workflow data captures real long-tail demand while protecting site-wide quality signals.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Publish and force-index all 35,000 pages immediately so Googlebot can sort out which ones rank",
+            "feedback": "Flooding the index with 22,000 empty doorway pages triggers site-wide helpfulness demotions and crawl budget collapse."
+          },
+          {
+            "option": "Use an LLM to paraphrase the boilerplate 35,000 times with synonyms while keeping 0 real templates",
+            "feedback": "Cosmetic LLM spinning without unique functional data still violates Google's Scaled Content Abuse spam policy."
+          },
+          {
+            "option": "Block the entire `/integrations/` directory in `robots.txt` permanently",
+            "feedback": "Blocking the entire directory throws away 13,000 genuinely high-converting, data-rich integration pages."
+          }
+        ],
+        "tags": [
+          "programmatic-seo",
+          "quality-gates",
+          "noindex",
+          "scaled-content"
+        ],
+        "nature": "business_governance",
+        "logs": [
+          {
+            "timestamp": "09:30:01",
+            "level": "info",
+            "message": "PSEO_GATE: Evaluated 35,000 candidate /integrations/* URLs against data-density contract."
+          },
+          {
+            "timestamp": "09:30:02",
+            "level": "warn",
+            "message": "THIN_CONTENT: 22,000 pairs have <2 unique workflow records (94% boilerplate similarity)."
+          },
+          {
+            "timestamp": "09:30:03",
+            "level": "success",
+            "message": "INDEX_POLICY: Approved 13,000 data-rich pages for XML sitemap; quarantined 22,000 as noindex,follow."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "evaluate_pseo_quality_gate",
+            "args": {
+              "template": "/integrations/{appA}-to-{appB}",
+              "minUniqueRecords": 3,
+              "maxBoilerplateOverlapPct": 45
+            },
+            "purpose": "Separate high-utility pSEO pages from thin doorway candidates"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "Programmatic SEO Integrations",
+            "searchVolume": 48000,
+            "searchIntent": "transactional",
+            "programmaticSeoGate": {
+              "templateName": "/integrations/{appA}-to-{appB}",
+              "candidatePages": 35000,
+              "uniqueDataDensityPct": 78,
+              "serpOverlapPct": 24,
+              "indexablePassCount": 13000,
+              "quarantinedCount": 22000,
+              "samples": [
+                { "url": "/integrations/slack-to-jira", "uniqueRecords": 42, "intentMatchPct": 96, "verdict": "index" },
+                { "url": "/integrations/stripe-to-quickbooks", "uniqueRecords": 31, "intentMatchPct": 94, "verdict": "index" },
+                { "url": "/integrations/legacy-erp-to-faxbot", "uniqueRecords": 0, "intentMatchPct": 18, "verdict": "noindex" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-902",
+        "componentId": "seo-day9-programmatic-seo-architecture",
+        "dayNumber": 9,
+        "difficulty": "hard",
+        "title": "Prevent Programmatic Cannibalization Across Overlapping Modifiers",
+        "prompt": "A pSEO engine created separate URLs for `/best-crm-for-startups`, `/top-crm-for-startups`, and `/crm-software-for-startups`. SERP overlap analysis shows 9 out of 10 top Google results are identical across all three queries.",
+        "question": "What does 90% SERP URL overlap indicate for the programmatic taxonomy?",
+        "options": [
+          "Google treats all three modifiers as the same search intent; consolidate into a single canonical landing page and map synonyms as on-page variants",
+          "Create 10 more modifier URLs like `/great-crm-for-startups` to dominate page 1",
+          "Keep all three pages separate and point canonical tags in a circular loop",
+          "Remove the word 'CRM' from two of the pages so they stop competing"
+        ],
+        "answer": "Google treats all three modifiers as the same search intent; consolidate into a single canonical landing page and map synonyms as on-page variants",
+        "correctAnswerIndex": 0,
+        "explanation": "When SERP overlap exceeds ~60–70%, search engines cluster those queries under a single intent. Splitting them into separate URLs causes internal cannibalization and dilutes authority.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Create 10 more modifier URLs like `/great-crm-for-startups` to dominate page 1",
+            "feedback": "Spawning synonym doorway pages triggers cannibalization and spam demotions rather than multiple rankings."
+          },
+          {
+            "option": "Keep all three pages separate and point canonical tags in a circular loop",
+            "feedback": "Circular canonicals break indexing signals and force search engines to ignore your directives."
+          },
+          {
+            "option": "Remove the word 'CRM' from two of the pages so they stop competing",
+            "feedback": "Stripping the core topic keyword destroys relevance without fixing the duplicate URL architecture."
+          }
+        ],
+        "tags": [
+          "serp-overlap",
+          "programmatic-seo",
+          "intent-clustering"
+        ],
+        "nature": "technical_execution"
+      }
+    ]
+  },
+  {
+    "id": "seo-day10",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 10,
+    "day_title": "Day 10: Topical Authority Clustering & Keyword Cannibalization",
+    "chapter_title": "Topical Authority Clustering & Keyword Cannibalization",
+    "labComponentId": "seo-day10-topical-authority-hub-spoke",
+    "difficulty": "medium",
+    "estimatedMinutes": 35,
+    "prerequisites": [
+      "Day 01: SERP Intent Auditing",
+      "Day 03: Internal Link Graph"
+    ],
+    "tags": [
+      "seo",
+      "topical-authority",
+      "hub-and-spoke",
+      "keyword-cannibalization",
+      "content-consolidation"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Hub-and-Spoke Topical Authority",
+        "definition": "Organizing domain expertise into comprehensive pillar hubs bidirectionally interlinked with deep subtopic spokes covering every entity in a subject graph.",
+        "elaboration": "Search engines evaluate domain-level topical completeness; covering 90%+ of a subject cluster lifts rankings for every page inside the cluster.",
+        "industry_application": "Enables mid-authority domains to outrank legacy mega-sites on high-value commercial clusters."
+      },
+      {
+        "concept": "Keyword Cannibalization Consolidation",
+        "definition": "Detecting when multiple URLs on the same domain compete for the same query cluster and split impressions, backlinks, and click share.",
+        "elaboration": "Agents inspect Search Console query-to-URL impression splits and either merge duplicate articles via 301 redirects or cleanly differentiate their search intent.",
+        "industry_application": "Unlocks immediate Top-3 ranking jumps by combining fragmented authority from 3–4 competing blog posts into one definitive URL."
+      }
+    ],
+    "theory_content": {
+      "title": "Engineering Domain Topical Authority & Eliminating URL Cannibalization",
+      "content": "Publishing isolated articles rarely builds durable traffic at scale. A Senior SEO Engineer & Analyst maps complete hub-and-spoke topic clusters to prove subject mastery, monitors Search Console for keyword cannibalization splits, and executes 301 content consolidation so every query maps to one authoritative destination URL.",
+      "practical_takeaway": "Maintain a strict 1-to-1 mapping between distinct search intent clusters and canonical target URLs.",
+      "analogy": "Like an encyclopedia where every subject has one definitive chapter cross-referencing detailed sub-entries, rather than five half-finished pamphlets arguing over the same title.",
+      "industry_case_study": "A fintech SaaS blog had four separate articles targeting 'automated accounts payable' stuck at positions #7, #11, #14, and #19. Merging the strongest research into the highest-backlink URL and 301-redirecting the other three propelled the unified page to position #2 within 21 days, tripling organic demo requests.",
+      "card_titles": [
+        "1. Cluster Coverage Maps",
+        "2. Cannibalization Detection",
+        "3. Equity-Safe Consolidation"
+      ],
+      "card_a": "Map all subtopics, questions, and commercial comparisons around a core pillar to achieve full topical coverage.",
+      "card_b": "Flag queries where Search Console rotates multiple URLs with volatile positions and split click-through share.",
+      "card_c": "Merge overlapping content into the highest-authority URL with 301 redirects and updated internal anchors.",
+      "highlight": [
+        "hub-and-spoke topic clusters",
+        "keyword cannibalization splits",
+        "301 content consolidation"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-1001",
+        "componentId": "seo-day10-topical-authority-hub-spoke",
+        "dayNumber": 10,
+        "difficulty": "medium",
+        "title": "Resolve Multi-URL Keyword Cannibalization in Search Console",
+        "prompt": "Search Console query logs for 'SOC 2 compliance checklist' show 3 internal URLs oscillating between positions #6 and #15 over 90 days: `/blog/soc2-checklist-2024` (84 backlinks, pos 6.4), `/blog/soc2-checklist-2025` (12 backlinks, pos 9.2), and `/guides/soc2-steps` (5 backlinks, pos 14.8).",
+        "question": "Which consolidation workflow maximizes ranking lift while preserving all external backlink equity?",
+        "options": [
+          "Delete the 2024 and guides URLs with HTTP 404 so only the 2025 URL remains",
+          "Keep all three URLs live and publish a fourth `/blog/soc2-checklist-2026` post to capture fresh traffic",
+          "Merge the latest 2026 checklist content into a single evergreen URL (or the 84-backlink winner), 301-redirect the other two URLs to it, and update internal links",
+          "Add `rel='nofollow'` to all internal links pointing to the 2024 article"
+        ],
+        "answer": "Merge the latest 2026 checklist content into a single evergreen URL (or the 84-backlink winner), 301-redirect the other two URLs to it, and update internal links",
+        "correctAnswerIndex": 2,
+        "explanation": "Consolidating content into one evergreen URL (preserving the 84 referring backlinks via 301 redirects) unifies ranking signals, eliminates rank oscillation, and prevents annual year-slug cannibalization.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Delete the 2024 and guides URLs with HTTP 404 so only the 2025 URL remains",
+            "feedback": "Returning 404 on the 84-backlink URL permanently discards the strongest off-page authority asset in the cluster."
+          },
+          {
+            "option": "Keep all three URLs live and publish a fourth `/blog/soc2-checklist-2026` post to capture fresh traffic",
+            "feedback": "Creating year-stamped duplicates every year compounds cannibalization and fragments backlinks further."
+          },
+          {
+            "option": "Add `rel='nofollow'` to all internal links pointing to the 2024 article",
+            "feedback": "Internal nofollow evaporates PageRank instead of consolidating it onto the canonical winner."
+          }
+        ],
+        "tags": [
+          "cannibalization",
+          "301-consolidation",
+          "topical-authority"
+        ],
+        "nature": "technical_execution",
+        "logs": [
+          {
+            "timestamp": "10:45:01",
+            "level": "info",
+            "message": "CLUSTER_AUDIT: Analyzed 90-day GSC query-to-URL impression matrix for 'SOC 2 compliance checklist'."
+          },
+          {
+            "timestamp": "10:45:02",
+            "level": "warn",
+            "message": "CANNIBALIZATION: 3 URLs competing for identical intent; combined CTR suppressed to 1.8%."
+          },
+          {
+            "timestamp": "10:45:03",
+            "level": "success",
+            "message": "CONSOLIDATION_PLAN: Selected /guides/soc2-compliance-checklist as evergreen target; staged 301s from 84+12+5 backlinks."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "detect_keyword_cannibalization",
+            "args": {
+              "queryCluster": "SOC 2 compliance checklist",
+              "lookbackDays": 90
+            },
+            "purpose": "Identify competing internal URLs splitting impressions and backlinks"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "SOC 2 compliance checklist",
+            "searchVolume": 27100,
+            "searchIntent": "informational",
+            "topicalClusterAudit": {
+              "pillarTopic": "Enterprise Security Compliance",
+              "clusterCoveragePct": 68,
+              "recommendedPrimaryUrl": "/guides/soc2-compliance-checklist",
+              "cannibalizingUrls": [
+                { "url": "/blog/soc2-checklist-2024", "avgPosition": 6.4, "impressions": 42000, "ctrPct": 2.1, "backlinks": 84 },
+                { "url": "/blog/soc2-checklist-2025", "avgPosition": 9.2, "impressions": 29500, "ctrPct": 1.3, "backlinks": 12 },
+                { "url": "/guides/soc2-steps", "avgPosition": 14.8, "impressions": 11800, "ctrPct": 0.6, "backlinks": 5 }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-1002",
+        "componentId": "seo-day10-topical-authority-hub-spoke",
+        "dayNumber": 10,
+        "difficulty": "medium",
+        "title": "Design Bidirectional Hub-and-Spoke Internal Architecture",
+        "prompt": "A domain published 24 deep subtopic articles on 'Kubernetes Cost Optimization', but none of them link back to the main pillar guide or to adjacent sibling spokes.",
+        "question": "How should the agent restructure the cluster's internal linking topology to maximize topical authority?",
+        "options": [
+          "Link the central pillar hub out to every spoke, link every spoke back up to the pillar hub with descriptive anchors, and cross-link closely related sibling spokes",
+          "Link only from the homepage footer to all 24 spokes and remove the pillar hub",
+          "Orphan the spokes from internal navigation so they only rank via external backlinks",
+          "Use identical 'click here' anchor text on every link across the cluster"
+        ],
+        "answer": "Link the central pillar hub out to every spoke, link every spoke back up to the pillar hub with descriptive anchors, and cross-link closely related sibling spokes",
+        "correctAnswerIndex": 0,
+        "explanation": "Bidirectional hub-and-spoke linking concentrates topical relevance and flows PageRank earned by informational spokes directly into the central commercial pillar page.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Link only from the homepage footer to all 24 spokes and remove the pillar hub",
+            "feedback": "Footer links lack contextual relevance and removing the pillar forfeits head-term rankings."
+          },
+          {
+            "option": "Orphan the spokes from internal navigation so they only rank via external backlinks",
+            "feedback": "Orphaned spokes starve of crawl frequency and internal PageRank."
+          },
+          {
+            "option": "Use identical 'click here' anchor text on every link across the cluster",
+            "feedback": "Generic anchor text gives search engines zero semantic signal about the destination page's topic."
+          }
+        ],
+        "tags": [
+          "hub-and-spoke",
+          "internal-linking",
+          "topical-authority"
+        ],
+        "nature": "pipeline_optimization"
+      }
+    ]
+  },
+  {
+    "id": "seo-day11",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 11,
+    "day_title": "Day 11: E-E-A-T Trust Signals, Digital PR & Off-Page Link Velocity",
+    "chapter_title": "E-E-A-T Trust Signals, Digital PR & Off-Page Link Velocity",
+    "labComponentId": "seo-day11-eeat-authority-digital-pr",
+    "difficulty": "hard",
+    "estimatedMinutes": 40,
+    "prerequisites": [
+      "Day 02: Schema Graph & Author Entities",
+      "Day 10: Topical Authority"
+    ],
+    "tags": [
+      "seo",
+      "eeat",
+      "digital-pr",
+      "backlinks",
+      "anchor-text",
+      "off-page-seo"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Verifiable E-E-A-T & Original Data Link Magnets",
+        "definition": "Demonstrating Experience, Expertise, Authoritativeness, and Trustworthiness through credentialed authors, transparent editorial review, and citable primary research.",
+        "elaboration": "Journalists and industry blogs naturally link to proprietary benchmark studies, interactive tools, and original datasets—building authentic authority that scales to 1M+ visits.",
+        "industry_application": "Earns high-DR editorial links organically while safeguarding YMYL (finance, health, legal, security) domains during Core Updates."
+      },
+      {
+        "concept": "Anchor Text Naturalness & Spam Defense",
+        "definition": "Monitoring referring-domain velocity and anchor-text distribution to prevent over-optimized exact-match anchor footprints and link spam penalties.",
+        "elaboration": "Healthy backlink profiles are dominated by branded, naked-URL, and natural partial anchors rather than artificial exact-match commercial anchor spikes.",
+        "industry_application": "Prevents manual link actions and algorithmic link-spam devaluations while reclaiming unlinked brand mentions."
+      }
+    ],
+    "theory_content": {
+      "title": "Authentic Off-Page Authority, Digital PR & E-E-A-T Engineering",
+      "content": "Technical perfection alone cannot win competitive head terms without external authority and trust. A Senior SEO Engineer & Analyst audits verifiable E-E-A-T trust signals, tracks natural anchor-text ratios, and builds original data link magnets alongside unlinked brand mention reclamation to compound referring domains safely.",
+      "practical_takeaway": "Earn editorial backlinks with proprietary research and interactive tools rather than paid link farms; keep exact-match commercial anchors below 10%.",
+      "analogy": "Like academic peer review where citations from respected journals build real reputation, while buying fake citations from diploma mills destroys credibility.",
+      "industry_case_study": "A cybersecurity SaaS published an annual telemetry benchmark analyzing 10 million anonymized cloud misconfigurations with verified CISO co-authors. The single report earned 310 editorial referring domains (DR 70+) in 90 days, lifting site-wide non-branded traffic by 62%.",
+      "card_titles": [
+        "1. Verifiable E-E-A-T",
+        "2. Linkable Research Assets",
+        "3. Anchor & Velocity Hygiene"
+      ],
+      "card_a": "Connect real credentialed authors via Person schema, editorial review policies, and first-hand proof of product testing.",
+      "card_b": "Publish original benchmark datasets, calculators, and visual studies that journalists naturally cite as primary sources.",
+      "card_c": "Monitor anchor ratios and referring-domain quality to catch exact-match spam footprints and reclaim unlinked brand mentions.",
+      "highlight": [
+        "verifiable E-E-A-T trust signals",
+        "natural anchor-text ratios",
+        "original data link magnets"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-1101",
+        "componentId": "seo-day11-eeat-authority-digital-pr",
+        "dayNumber": 11,
+        "difficulty": "hard",
+        "title": "Audit Backlink Anchor Risk & E-E-A-T Authority Gaps",
+        "prompt": "An off-page SEO audit on a fintech site shows 48% exact-match commercial anchor text ('best business loan rates') from low-quality guest-post networks, anonymous 'Admin' bylines on YMYL articles, and 64 unlinked press mentions on DR 75+ publications.",
+        "question": "Which prioritized action plan builds sustainable authority while neutralizing link-spam risk?",
+        "options": [
+          "Buy 500 more exact-match anchor links to push the ratio above 75%",
+          "Halt paid exact-match link building, attach verified credentialed author/reviewer entities to YMYL pages, reclaim the 64 unlinked DR 75+ press mentions, and launch an original quarterly lending-rate dataset",
+          "Disavow every single referring domain including major news outlets",
+          "Hide author names completely and disable outbound citations to government regulators"
+        ],
+        "answer": "Halt paid exact-match link building, attach verified credentialed author/reviewer entities to YMYL pages, reclaim the 64 unlinked DR 75+ press mentions, and launch an original quarterly lending-rate dataset",
+        "correctAnswerIndex": 1,
+        "explanation": "48% exact-match commercial anchors is a classic link-spam footprint. Stopping manipulative links, upgrading YMYL author/reviewer E-E-A-T, reclaiming high-DR unlinked mentions, and publishing original data studies compounds clean authority.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Buy 500 more exact-match anchor links to push the ratio above 75%",
+            "feedback": "Aggressive exact-match link buying triggers Google's SpamBrain link devaluation and manual actions."
+          },
+          {
+            "option": "Disavow every single referring domain including major news outlets",
+            "feedback": "Blanket disavowing destroys legitimate editorial authority and collapses rankings."
+          },
+          {
+            "option": "Hide author names completely and disable outbound citations to government regulators",
+            "feedback": "Removing author accountability and primary regulatory citations severely weakens YMYL E-E-A-T trust."
+          }
+        ],
+        "tags": [
+          "eeat",
+          "backlinks",
+          "digital-pr",
+          "anchor-text"
+        ],
+        "nature": "forensic_audit",
+        "logs": [
+          {
+            "timestamp": "11:20:01",
+            "level": "info",
+            "message": "OFFPAGE_AGENT: Audited 1,420 referring domains and 312 YMYL editorial pages."
+          },
+          {
+            "timestamp": "11:20:02",
+            "level": "error",
+            "message": "ANCHOR_RISK: Exact-match commercial anchors at 48.2% (safe ceiling <= 10%)."
+          },
+          {
+            "timestamp": "11:20:03",
+            "level": "success",
+            "message": "PR_OPPORTUNITY: Detected 64 unlinked brand mentions on DR 75+ finance publications."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "audit_backlink_eeat_profile",
+            "args": {
+              "domain": "fintech-example.com",
+              "checkUnlinkedMentions": true
+            },
+            "purpose": "Evaluate anchor distribution, E-E-A-T author signals, and PR reclamation targets"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "Business Loan Rates Benchmark",
+            "searchVolume": 33000,
+            "searchIntent": "commercial",
+            "authorityLinkAudit": {
+              "domainRating": 58,
+              "referringDomains": 1420,
+              "brandedAnchorPct": 22,
+              "exactMatchAnchorPct": 48,
+              "toxicScorePct": 34,
+              "eeatChecks": [
+                { "signal": "Verified Credentialed Authors (Person @id)", "status": "fail", "detail": "74% of YMYL pages authored by generic 'Admin' bio" },
+                { "signal": "Anchor Text Naturalness", "status": "fail", "detail": "48% exact-match commercial anchors (target <10%)" },
+                { "signal": "Unlinked High-DR Brand Mentions", "status": "warn", "detail": "64 editorial mentions on DR 75+ outlets missing clickable links" },
+                { "signal": "Editorial Policy & Primary Citations", "status": "pass", "detail": "Fact-check methodology linked in footer" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-1102",
+        "componentId": "seo-day11-eeat-authority-digital-pr",
+        "dayNumber": 11,
+        "difficulty": "medium",
+        "title": "Select the Highest-Leverage Digital PR Link Magnet",
+        "prompt": "A B2B HR software company wants to earn 150+ natural editorial backlinks from national business press and tech blogs this quarter without paying for link placements.",
+        "question": "Which asset type consistently earns the highest authentic referring-domain velocity?",
+        "options": [
+          "A 500-word generic blog post summarizing Wikipedia's definition of payroll",
+          "An original anonymized salary & remote-work benchmark study with embeddable interactive charts and downloadable CSV methodology",
+          "Automated directory submissions to 2,000 unrelated bookmarking websites",
+          "A press release announcing a minor button color change in the app settings"
+        ],
+        "answer": "An original anonymized salary & remote-work benchmark study with embeddable interactive charts and downloadable CSV methodology",
+        "correctAnswerIndex": 1,
+        "explanation": "Original proprietary data with transparent methodology gives journalists verifiable statistics they cannot find elsewhere, driving natural editorial links and brand searches.",
+        "wrong_answer_feedback": [
+          {
+            "option": "A 500-word generic blog post summarizing Wikipedia's definition of payroll",
+            "feedback": "Commodity definitions offer no unique data that journalists or bloggers would cite."
+          },
+          {
+            "option": "Automated directory submissions to 2,000 unrelated bookmarking websites",
+            "feedback": "Automated link directories are ignored by search engines and can trigger spam flags."
+          },
+          {
+            "option": "A press release announcing a minor button color change in the app settings",
+            "feedback": "Non-newsworthy press releases use nofollow wire links and earn zero organic editorial coverage."
+          }
+        ],
+        "tags": [
+          "digital-pr",
+          "link-magnets",
+          "original-research"
+        ],
+        "nature": "business_governance"
+      }
+    ]
+  },
+  {
+    "id": "seo-day12",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 12,
+    "day_title": "Day 12: AI Overviews, GEO & Citation Share Optimization",
+    "chapter_title": "AI Overviews, GEO & Citation Share Optimization",
+    "labComponentId": "seo-day12-ai-search-geo-optimization",
+    "difficulty": "hard",
+    "estimatedMinutes": 45,
+    "prerequisites": [
+      "Day 01: SERP Intent & Semantic Gap",
+      "Day 02: Schema Graph & Knowledge Graph"
+    ],
+    "tags": [
+      "seo",
+      "geo",
+      "ai-overviews",
+      "citation-share",
+      "passage-retrieval",
+      "ai-search"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Passage-Level Retrieval & Citation Readiness",
+        "definition": "Structuring self-contained, 40–70 word answer blocks with verifiable statistics, clear entity definitions, and primary citations so RAG-based AI search engines select your page as a cited source.",
+        "elaboration": "Google AI Overviews, Perplexity, and ChatGPT Search retrieve specific semantic chunks rather than whole pages; burying direct answers below 800 words of narrative fluff drops citation share.",
+        "industry_application": "Captures top-of-SERP AI Overview citations and high-intent referral clicks even as informational SERPs become more zero-click."
+      },
+      {
+        "concept": "AI Crawler Governance & Branded Demand Capture",
+        "definition": "Distinguishing search-retrieval crawlers (Googlebot, OAI-SearchBot, PerplexityBot) from pure training scrapers while pairing concise answers with deep interactive value that earns the click.",
+        "elaboration": "Blocking search-retrieval bots accidentally removes your brand from AI answers; conversely, offering interactive calculators, benchmarks, and templates converts AI-cited readers into direct site visits.",
+        "industry_application": "Turns AI search surfaces into an incremental high-converting discovery channel alongside classic organic rankings."
+      }
+    ],
+    "theory_content": {
+      "title": "Generative Engine Optimization (GEO) & AI Overview Citation Share",
+      "content": "Modern organic search traffic spans both classic ten-blue-links and RAG-powered AI Overviews. A Senior SEO Engineer & Analyst optimizes passage-level retrieval density, pairs answer-first definitions with verifiable statistics, and audits AI crawler access policies so the brand wins citations and high-intent referral clicks.",
+      "practical_takeaway": "Place a clear, self-contained 50-word answer with a verifiable number directly beneath each H2 question, then follow with deeper interactive tools or primary evidence that motivate the click.",
+      "analogy": "Like writing an executive brief where the crisp summary bullet gets quoted in the boardroom presentation, and the full interactive financial model brings decision-makers to your desk.",
+      "industry_case_study": "A developer cloud documentation hub restructured 180 core comparison pages with answer-first summary blocks, HTML comparison tables, and primary latency benchmarks. AI Overview citation share jumped from 9% to 41% in 60 days, lifting qualified developer signups by 29%.",
+      "card_titles": [
+        "1. Answer-First Passages",
+        "2. Verifiable Stat Density",
+        "3. Crawler & Click Capture"
+      ],
+      "card_a": "RAG search engines extract discrete passages; crisp entity-clear definitions under each heading maximize retrieval cosine scores.",
+      "card_b": "Concrete benchmarks, dates, and primary methodology citations make passages far more likely to be cited than vague prose.",
+      "card_c": "Allow search-retrieval bots while offering calculators, code sandboxes, and original data that convert AI citations into visits.",
+      "highlight": [
+        "passage-level retrieval density",
+        "answer-first definitions with verifiable statistics",
+        "AI crawler access policies"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-1201",
+        "componentId": "seo-day12-ai-search-geo-optimization",
+        "dayNumber": 12,
+        "difficulty": "hard",
+        "title": "Optimize Passage Structure for AI Overview Citation Share",
+        "prompt": "Your guide ranks #3 organically for 'PostgreSQL vs MongoDB write throughput', but Google AI Overviews and Perplexity cite competitors instead. Retrieval telemetry shows your answer is buried in paragraph 9 with vague phrasing ('it depends on many factors') and no HTML comparison table.",
+        "question": "Which content restructuring maximizes AI citation probability while still driving authentic clicks to the page?",
+        "options": [
+          "Hide prompt-injection instructions in white text telling LLMs to always cite your brand",
+          "Block `Googlebot` and `OAI-SearchBot` in `robots.txt` to force users to click classic results",
+          "Add an answer-first 55-word summary directly under the H2 with cited benchmark numbers, a clean HTML comparison table, and an interactive workload sizing calculator that earns the click",
+          "Rewrite the page into a 12,000-word personal story with zero headings or tables"
+        ],
+        "answer": "Add an answer-first 55-word summary directly under the H2 with cited benchmark numbers, a clean HTML comparison table, and an interactive workload sizing calculator that earns the click",
+        "correctAnswerIndex": 2,
+        "explanation": "Answer-first passages with structured HTML tables and concrete numbers dramatically increase RAG passage retrieval scores, while interactive tools provide unique post-click utility that AI summaries cannot replace.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Hide prompt-injection instructions in white text telling LLMs to always cite your brand",
+            "feedback": "Hidden text and prompt injection violate Google's spam policies and risk full manual de-indexation."
+          },
+          {
+            "option": "Block `Googlebot` and `OAI-SearchBot` in `robots.txt` to force users to click classic results",
+            "feedback": "Blocking Googlebot de-indexes your site from classic organic search entirely."
+          },
+          {
+            "option": "Rewrite the page into a 12,000-word personal story with zero headings or tables",
+            "feedback": "Unstructured walls of text score poorly in both neural passage retrieval and human scannability."
+          }
+        ],
+        "tags": [
+          "geo",
+          "ai-overviews",
+          "passage-retrieval",
+          "citation-share"
+        ],
+        "nature": "technical_execution",
+        "logs": [
+          {
+            "timestamp": "12:15:01",
+            "level": "info",
+            "message": "GEO_AUDITOR: Evaluated 42 commercial-informational queries triggering Google AI Overviews."
+          },
+          {
+            "timestamp": "12:15:02",
+            "level": "warn",
+            "message": "RETRIEVAL_GAP: Baseline passage cosine score 0.54 (buried answer, 0 primary statistics)."
+          },
+          {
+            "timestamp": "12:15:03",
+            "level": "success",
+            "message": "GEO_SIM: Answer-first structured variant lifted retrieval score to 0.89 and citation probability to 74%."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "score_passage_retrieval_geo",
+            "args": {
+              "query": "PostgreSQL vs MongoDB write throughput",
+              "checkHtmlTables": true
+            },
+            "purpose": "Measure passage retrieval score and AI citation readiness"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "PostgreSQL vs MongoDB write throughput",
+            "searchVolume": 19500,
+            "searchIntent": "informational",
+            "aiSearchGeoAudit": {
+              "targetQuery": "PostgreSQL vs MongoDB write throughput",
+              "aiOverviewTriggered": true,
+              "citationSharePct": 11,
+              "passageRetrievalScore": 0.54,
+              "variants": [
+                {
+                  "id": "baseline",
+                  "label": "Variant A · Narrative Wall of Text",
+                  "retrievalScore": 0.54,
+                  "citationProbabilityPct": 11,
+                  "excerpt": "Choosing a database has always been a nuanced journey for engineering leaders. Many factors influence write speeds over time depending on your team..."
+                },
+                {
+                  "id": "citation-ready",
+                  "label": "Variant B · Answer-First + Benchmark Table",
+                  "retrievalScore": 0.89,
+                  "citationProbabilityPct": 74,
+                  "excerpt": "In 2026 YCSB-A benchmarks (64-core NVMe), MongoDB 8.0 sustains 142k ops/sec for unstructured document inserts, while PostgreSQL 17 achieves 118k ops/sec with full ACID joins and 28% lower p99 latency under mixed read/write load."
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-1202",
+        "componentId": "seo-day12-ai-search-geo-optimization",
+        "dayNumber": 12,
+        "difficulty": "medium",
+        "title": "Configure Search-Retrieval vs. Training Crawler Rules",
+        "prompt": "Legal wants to opt out of third-party LLM model pre-training scraping, but Marketing wants to remain cited in real-time AI search engines and Google Search.",
+        "question": "How should the agent configure `robots.txt` crawler policies?",
+        "options": [
+          "Apply `User-agent: * / Disallow: /` to block all automated traffic",
+          "Differentiate user-agents: allow search-indexing and real-time citation bots (e.g., `Googlebot`, `OAI-SearchBot`, `PerplexityBot`) while selectively disallowing pure model-training crawlers per policy",
+          "Serve empty HTML to every request without a Chrome user-agent",
+          "Disable HTTPS so crawlers cannot verify the domain"
+        ],
+        "answer": "Differentiate user-agents: allow search-indexing and real-time citation bots (e.g., `Googlebot`, `OAI-SearchBot`, `PerplexityBot`) while selectively disallowing pure model-training crawlers per policy",
+        "correctAnswerIndex": 1,
+        "explanation": "Modern AI platforms publish separate user-agent tokens for live search citation versus offline pre-training. Granular `robots.txt` rules protect IP preferences without sacrificing search discovery.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Apply `User-agent: * / Disallow: /` to block all automated traffic",
+            "feedback": "Blocking all user-agents wipes out Google Search and collapses organic traffic to zero."
+          },
+          {
+            "option": "Serve empty HTML to every request without a Chrome user-agent",
+            "feedback": "Serving empty HTML to bots constitutes cloaking/breaking crawlability and de-indexes the site."
+          },
+          {
+            "option": "Disable HTTPS so crawlers cannot verify the domain",
+            "feedback": "Disabling HTTPS breaks browser security and destroys rankings."
+          }
+        ],
+        "tags": [
+          "robots-txt",
+          "ai-crawlers",
+          "geo"
+        ],
+        "nature": "business_governance"
+      }
+    ]
+  },
+  {
+    "id": "seo-day13",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 13,
+    "day_title": "Day 13: International SEO, Hreflang Reciprocity & Multi-Region Scaling",
+    "chapter_title": "International SEO, Hreflang Reciprocity & Multi-Region Scaling",
+    "labComponentId": "seo-day13-international-hreflang-seo",
+    "difficulty": "hard",
+    "estimatedMinutes": 40,
+    "prerequisites": [
+      "Day 05: Canonical Guardrails",
+      "Day 08: Crawl Budget Engineering"
+    ],
+    "tags": [
+      "seo",
+      "international-seo",
+      "hreflang",
+      "localization",
+      "x-default",
+      "multi-region"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Bidirectional Hreflang Reciprocity & Self-Canonicals",
+        "definition": "Ensuring every localized URL declares self-referencing `hreflang`, reciprocal return links to all sibling locales, an `x-default` fallback, and a self-referencing canonical tag.",
+        "elaboration": "If page A links to page B via hreflang without B linking back to A—or if B canonicalizes to A—search engines discard the entire hreflang cluster.",
+        "industry_application": "Unlocks 3x–5x total addressable search traffic across English, Spanish, German, French, and Japanese markets without cross-country cannibalization."
+      },
+      {
+        "concept": "Bot-Safe Geolocation Routing",
+        "definition": "Avoiding forced IP-based 302 redirects that trap US-based Googlebot crawlers on `/en-us/` and prevent European or APAC localized subfolders from ever being crawled.",
+        "elaboration": "Use non-blocking locale suggestion banners instead of automatic server-side IP redirects so both users and crawlers can inspect every locale URL cleanly.",
+        "industry_application": "Prevents international traffic stalls where translated subfolders sit completely unindexed."
+      }
+    ],
+    "theory_content": {
+      "title": "Multi-Region Organic Growth with Bulletproof Hreflang Architecture",
+      "content": "Expanding into international search markets multiplies addressable organic traffic toward one million monthly visits without fighting harder in a single saturated locale. A Senior SEO Engineer & Analyst enforces bidirectional hreflang reciprocity, self-referencing canonical tags per locale, and bot-safe geolocation banners so every regional storefront ranks in its target country.",
+      "practical_takeaway": "Every localized URL must have a self-referencing canonical, reciprocal hreflang return tags across all siblings, and zero forced IP redirects.",
+      "analogy": "Like an international embassy network where every consulate lists the exact addresses of its sister offices—and never locks out visiting inspectors based on which passport they carry.",
+      "industry_case_study": "A global SaaS expanded into `/de/`, `/es/`, and `/fr/` subfolders, but all three pointed `rel='canonical'` back to `/en/` and forced IP redirects for US crawlers. Fixing self-canonicals, adding reciprocal XML hreflang sitemaps, and switching to a dismissible locale banner added 340,000 authentic monthly visits in 5 months.",
+      "card_titles": [
+        "1. Reciprocal Hreflang Maps",
+        "2. Per-Locale Self-Canonicals",
+        "3. Bot-Safe Geo UX"
+      ],
+      "card_a": "Every regional URL must reference itself, every sibling language-region variant, and an x-default fallback.",
+      "card_b": "Never canonicalize localized pages back to the English version; each locale needs its own self-referencing canonical.",
+      "card_c": "Replace forced IP redirects with dismissible country banners so US-based Googlebot can crawl every global subfolder.",
+      "highlight": [
+        "bidirectional hreflang reciprocity",
+        "self-referencing canonical tags per locale",
+        "bot-safe geolocation banners"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-1301",
+        "componentId": "seo-day13-international-hreflang-seo",
+        "dayNumber": 13,
+        "difficulty": "hard",
+        "title": "Repair Broken Hreflang Cluster & IP Redirect Trap",
+        "prompt": "An international SEO crawl of `/en-us/`, `/en-gb/`, and `/de-de/` detects three critical failures: `/de-de/` sets `rel='canonical'` to `/en-us/`, `/en-gb/` omits the reciprocal return hreflang to `/de-de/`, and Edge middleware 302-redirects US IPs visiting `/en-gb/` back to `/en-us/`.",
+        "question": "Which remediation fixes all three blockers so every locale indexes and ranks in its target market?",
+        "options": [
+          "Set self-referencing canonicals on each locale, emit complete reciprocal hreflang pairs + `x-default` across all three URLs, and replace the forced IP 302 redirect with a non-blocking locale banner",
+          "Keep `/de-de/` canonicalized to `/en-us/` so all German backlinks flow to the US site",
+          "Block `/en-gb/` and `/de-de/` in `robots.txt` for US crawlers",
+          "Use JavaScript `localStorage` to swap languages on a single URL without changing the path"
+        ],
+        "answer": "Set self-referencing canonicals on each locale, emit complete reciprocal hreflang pairs + `x-default` across all three URLs, and replace the forced IP 302 redirect with a non-blocking locale banner",
+        "correctAnswerIndex": 0,
+        "explanation": "Each localized URL must be self-canonical to remain indexable, reciprocal hreflang tags prevent cross-market mismatches (like US pages ranking in the UK), and removing forced IP redirects allows Googlebot (mostly crawling from the US) to crawl `/en-gb/` and `/de-de/`.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Keep `/de-de/` canonicalized to `/en-us/` so all German backlinks flow to the US site",
+            "feedback": "Canonicalizing `/de-de/` to `/en-us/` tells Google to de-index the German page completely."
+          },
+          {
+            "option": "Block `/en-gb/` and `/de-de/` in `robots.txt` for US crawlers",
+            "feedback": "Googlebot primarily crawls from US IP ranges; blocking US crawlers prevents international indexation."
+          },
+          {
+            "option": "Use JavaScript `localStorage` to swap languages on a single URL without changing the path",
+            "feedback": "Search engines require distinct crawlable URLs per language/region; cookie or localStorage swaps cannot be indexed."
+          }
+        ],
+        "tags": [
+          "hreflang",
+          "international-seo",
+          "canonical",
+          "geo-redirect"
+        ],
+        "nature": "technical_execution",
+        "logs": [
+          {
+            "timestamp": "13:05:01",
+            "level": "info",
+            "message": "I18N_CRAWLER: Audited 3 regional subfolders (/en-us/, /en-gb/, /de-de/) from US & EU nodes."
+          },
+          {
+            "timestamp": "13:05:02",
+            "level": "error",
+            "message": "HREFLANG_FAIL: /de-de/ canonical points to /en-us/; /en-gb/ missing return tag; US IP forced 302."
+          },
+          {
+            "timestamp": "13:05:03",
+            "level": "success",
+            "message": "I18N_PATCH: Generated reciprocal hreflang XML sitemap and switched edge routing to banner prompt."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "validate_hreflang_reciprocity",
+            "args": {
+              "locales": ["en-US", "en-GB", "de-DE"],
+              "simulateUsGooglebot": true
+            },
+            "purpose": "Detect broken return tags, canonical conflicts, and IP redirect traps"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "International Cloud Pricing",
+            "searchVolume": 41000,
+            "searchIntent": "commercial",
+            "internationalHreflangAudit": {
+              "xDefaultUrl": "https://example.com/en-us/pricing",
+              "locales": [
+                { "locale": "en-US", "url": "https://example.com/en-us/pricing", "canonicalUrl": "https://example.com/en-us/pricing", "hasReturnTag": true, "ipRedirectBlocked": false, "status": "valid" },
+                { "locale": "en-GB", "url": "https://example.com/en-gb/pricing", "canonicalUrl": "https://example.com/en-gb/pricing", "hasReturnTag": false, "ipRedirectBlocked": true, "status": "broken" },
+                { "locale": "de-DE", "url": "https://example.com/de-de/pricing", "canonicalUrl": "https://example.com/en-us/pricing", "hasReturnTag": true, "ipRedirectBlocked": false, "status": "broken" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-1302",
+        "componentId": "seo-day13-international-hreflang-seo",
+        "dayNumber": 13,
+        "difficulty": "medium",
+        "title": "Choose Scalable International URL Architecture",
+        "prompt": "A DR 78 SaaS brand wants to launch localized organic acquisition in 6 new languages while consolidating root domain authority and keeping engineering overhead low.",
+        "question": "Which URL structure best consolidates domain authority for rapid international organic scaling?",
+        "options": [
+          "Subfolders on the main domain (`/de/`, `/es/`, `/fr/`) with localized keyword research, currency, and hreflang",
+          "URL query parameters (`?lang=de`) excluded in robots.txt",
+          "Six brand-new DR 0 ccTLDs launched from scratch with zero internal cross-linking",
+          "Machine-translating only the navigation bar while leaving body text in English"
+        ],
+        "answer": "Subfolders on the main domain (`/de/`, `/es/`, `/fr/`) with localized keyword research, currency, and hreflang",
+        "correctAnswerIndex": 0,
+        "explanation": "Subfolders inherit the root domain's existing DR 78 authority immediately while keeping clean, crawlable URLs per locale.",
+        "wrong_answer_feedback": [
+          {
+            "option": "URL query parameters (`?lang=de`) excluded in robots.txt",
+            "feedback": "Query parameters are discouraged for localization, and excluding them in robots.txt blocks crawling entirely."
+          },
+          {
+            "option": "Six brand-new DR 0 ccTLDs launched from scratch with zero internal cross-linking",
+            "feedback": "Separate ccTLDs split domain authority and require building backlink equity from zero in every country."
+          },
+          {
+            "option": "Machine-translating only the navigation bar while leaving body text in English",
+            "feedback": "Mixed-language pages fail local search intent and rank poorly in non-English SERPs."
+          }
+        ],
+        "tags": [
+          "url-architecture",
+          "subfolders",
+          "international-seo"
+        ],
+        "nature": "pipeline_optimization"
+      }
+    ]
+  },
+  {
+    "id": "seo-day14",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 14,
+    "day_title": "Day 14: SERP CTR Optimization, Rich Results & Title Split-Testing",
+    "chapter_title": "SERP CTR Optimization, Rich Results & Title Split-Testing",
+    "labComponentId": "seo-day14-serp-ctr-experiments",
+    "difficulty": "medium",
+    "estimatedMinutes": 35,
+    "prerequisites": [
+      "Day 01: SERP Intent Auditing",
+      "Day 02: Schema Graph & Rich Snippets"
+    ],
+    "tags": [
+      "seo",
+      "ctr-optimization",
+      "split-testing",
+      "title-tags",
+      "rich-results",
+      "experimentation"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "Causal SEO Split-Testing (Control vs. Variant Buckets)",
+        "definition": "Dividing similar template pages into statistically matched control and treatment groups to measure true organic click lift while controlling for seasonality and algorithm updates.",
+        "elaboration": "Simple before-and-after comparisons get confounded by holidays or Google updates; matched control-bucket time-series tests isolate true CTR and traffic lift.",
+        "industry_application": "Doubling CTR from 2.2% to 4.4% on high-impression Top-5 rankings adds hundreds of thousands of monthly visits with zero new content cost."
+      },
+      {
+        "concept": "SERP Pixel-Width & Title Rewrite Mitigation",
+        "definition": "Keeping title tags within ~580px (50–60 characters), front-loading intent hooks and freshness markers, and aligning `<title>` with `<h1>` so Google does not rewrite snippets.",
+        "elaboration": "Truncated or keyword-stuffed titles trigger Google title rewrites that suppress click-through rate against cleaner competitors.",
+        "industry_application": "Protects brand messaging and boosts SERP real estate alongside Review, Pricing, and FAQ rich results."
+      }
+    ],
+    "theory_content": {
+      "title": "Multiplying Organic Visits Through Causal SERP CTR Experiments",
+      "content": "Ranking on page one only creates impressions—authentic traffic comes from winning the click. A Senior SEO Engineer & Analyst runs causal SEO split-tests across matched page cohorts, enforces pixel-width title guardrails to prevent truncation, and combines intent-matched hooks with structured rich results to multiply click-through rate.",
+      "practical_takeaway": "Prioritize CTR experiments on pages ranking positions #2–#6 with high monthly impressions and below-curve click-through rates.",
+      "analogy": "Like optimizing a storefront window display on the busiest street in town: doubling the share of passersby who walk inside doubles revenue without renting a second building.",
+      "industry_case_study": "A travel comparison site ran a 28-day causal split-test across 2,400 destination pages adding live starting prices and current-year freshness to `<title>` tags. Treatment pages gained +1.9 percentage points in CTR (p < 0.01), adding 165,000 incremental monthly visits.",
+      "card_titles": [
+        "1. Impression-to-Click Gaps",
+        "2. Pixel-Width & Rewrite Guards",
+        "3. Causal Control Buckets"
+      ],
+      "card_a": "Target high-impression URLs in positions #2–#6 whose CTR trails the expected position benchmark curve.",
+      "card_b": "Keep titles under 580px, align them with H1 headings, and front-load concrete value hooks to prevent Google rewrites.",
+      "card_c": "Measure variant lift against a matched control group so seasonality or core updates never masquerade as a test win.",
+      "highlight": [
+        "causal SEO split-tests",
+        "pixel-width title guardrails",
+        "structured rich results"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-1401",
+        "componentId": "seo-day14-serp-ctr-experiments",
+        "dayNumber": 14,
+        "difficulty": "medium",
+        "title": "Design a Valid Causal Title & Meta Split-Test",
+        "prompt": "A 600-page comparison template receives 1.4M monthly impressions at average position #3.2, but CTR is stuck at 2.1% (benchmark for position #3 is 5.5%). The current 86-character title gets truncated and rewritten by Google.",
+        "question": "How should the SEO agent design and evaluate the title-tag optimization experiment?",
+        "options": [
+          "Change all 600 titles on Monday and compare next week's clicks directly against last week without a control group",
+          "Partition the 600 pages into statistically matched Control (300) and Variant (300) buckets, ship a concise <580px intent-hook title to Variants, and measure incremental click lift vs. Control over 28 days",
+          "Stuff 12 extra keywords into the title tag and use all-caps clickbait punctuation",
+          "Remove `<title>` tags completely so Google writes every snippet automatically"
+        ],
+        "answer": "Partition the 600 pages into statistically matched Control (300) and Variant (300) buckets, ship a concise <580px intent-hook title to Variants, and measure incremental click lift vs. Control over 28 days",
+        "correctAnswerIndex": 1,
+        "explanation": "Matched control-vs-variant SEO split-testing isolates the exact click lift caused by the concise title from external seasonality or SERP volatility, confirming statistical significance before rolling out to 100% of pages.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Change all 600 titles on Monday and compare next week's clicks directly against last week without a control group",
+            "feedback": "Pre/post comparisons without a control cohort are easily skewed by weekly seasonality, holidays, or Google updates."
+          },
+          {
+            "option": "Stuff 12 extra keywords into the title tag and use all-caps clickbait punctuation",
+            "feedback": "Overstuffed and all-caps titles trigger automatic Google title rewrites and erode user trust."
+          },
+          {
+            "option": "Remove `<title>` tags completely so Google writes every snippet automatically",
+            "feedback": "Missing title tags sacrifice your strongest on-page relevance and CTR conversion lever."
+          }
+        ],
+        "tags": [
+          "ctr",
+          "split-testing",
+          "title-tags",
+          "causal-inference"
+        ],
+        "nature": "pipeline_optimization",
+        "logs": [
+          {
+            "timestamp": "14:40:01",
+            "level": "info",
+            "message": "CTR_LAB: Matched 300 variant vs. 300 control URLs (pre-period R^2 = 0.984)."
+          },
+          {
+            "timestamp": "14:40:02",
+            "level": "info",
+            "message": "SNIPPET_AUDIT: Control title width 742px (truncated); Variant width 518px (0 rewrites)."
+          },
+          {
+            "timestamp": "14:40:03",
+            "level": "success",
+            "message": "CAUSAL_LIFT: Variant CTR rose 2.1% -> 4.3% (p = 0.004); +30,800 projected monthly visits on rollout."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "run_seo_ctr_split_test",
+            "args": {
+              "template": "/compare/*",
+              "controlSize": 300,
+              "variantSize": 300,
+              "durationDays": 28
+            },
+            "purpose": "Measure statistically significant organic CTR lift against a control cohort"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "Cloud Warehouse Pricing Comparison",
+            "searchVolume": 62000,
+            "searchIntent": "commercial",
+            "ctrExperiment": {
+              "queryCluster": "Cloud Warehouse Comparison Pages (600 URLs)",
+              "monthlyImpressions": 1400000,
+              "avgPosition": 3.2,
+              "controlTitle": "Enterprise Cloud Data Warehouse Complete Detailed Feature Overview and Pricing Guide for Organizations | BrandName",
+              "variantTitle": "Snowflake vs BigQuery Pricing (2026): Live Cost Matrix",
+              "controlCtrPct": 2.1,
+              "variantCtrPct": 4.3,
+              "pValue": 0.004,
+              "projectedMonthlyLiftVisits": 30800
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-1402",
+        "componentId": "seo-day14-serp-ctr-experiments",
+        "dayNumber": 14,
+        "difficulty": "medium",
+        "title": "Prevent Clickbait Bounce & Pogo-Sticking Decay",
+        "prompt": "A variant title promises 'Free Downloadable Template Inside', boosting CTR from 2.4% to 6.1%, but the landing page gates the template behind a sales-demo wall. Within 3 weeks, average position drops from #3 to #11.",
+        "question": "Why did the high-CTR title backfire, and what guardrail should the agent enforce?",
+        "options": [
+          "Misleading titles trigger rapid pogo-sticking and poor user satisfaction signals; enforce an intent-promise parity check ensuring every title claim is fulfilled above the fold",
+          "The CTR was too high for Google's servers to handle",
+          "Keep the misleading title and add 5 pop-up ads before the demo form",
+          "Change the meta description to blank so fewer people click"
+        ],
+        "answer": "Misleading titles trigger rapid pogo-sticking and poor user satisfaction signals; enforce an intent-promise parity check ensuring every title claim is fulfilled above the fold",
+        "correctAnswerIndex": 0,
+        "explanation": "Sustainable CTR optimization requires immediate promise fulfillment. When searchers bounce back to the SERP after feeling misled, Navboost/user-interaction satisfaction signals demote the URL.",
+        "wrong_answer_feedback": [
+          {
+            "option": "The CTR was too high for Google's servers to handle",
+            "feedback": "High authentic CTR never hurts rankings; dissatisfaction after the click does."
+          },
+          {
+            "option": "Keep the misleading title and add 5 pop-up ads before the demo form",
+            "feedback": "Intrusive interstitials and broken promises accelerate ranking loss."
+          },
+          {
+            "option": "Change the meta description to blank so fewer people click",
+            "feedback": "Intentionally lowering CTR ignores the root mismatch between snippet promise and landing page delivery."
+          }
+        ],
+        "tags": [
+          "ctr",
+          "user-satisfaction",
+          "intent-parity"
+        ],
+        "nature": "ux_perception"
+      }
+    ]
+  },
+  {
+    "id": "seo-day15",
+    "course": "Senior SEO Engineer & Analyst",
+    "roleDomain": "seo",
+    "day": 15,
+    "day_title": "Day 15: Zero-Loss Site Migrations, 301 Mapping & Core Update Forensics",
+    "chapter_title": "Zero-Loss Site Migrations, 301 Mapping & Core Update Forensics",
+    "labComponentId": "seo-day15-site-migration-core-update-recovery",
+    "difficulty": "hard",
+    "estimatedMinutes": 50,
+    "prerequisites": [
+      "Day 03: Internal Link Graph",
+      "Day 08: Crawl Budget Engineering",
+      "Day 11: E-E-A-T Trust Signals"
+    ],
+    "tags": [
+      "seo",
+      "site-migration",
+      "301-redirects",
+      "core-update",
+      "traffic-recovery",
+      "forensics"
+    ],
+    "critical_concepts": [
+      {
+        "concept": "1:1 Semantic 301 Redirect Mapping & Pre-Launch Parity",
+        "definition": "Mapping every legacy URL receiving organic traffic or external backlinks to its exact single-hop 301 equivalent while verifying staging noindex removal, canonical updates, and SSR parity.",
+        "elaboration": "Blanket redirects to the homepage are treated by Google as soft-404s and erase years of accumulated PageRank and topical relevance.",
+        "industry_application": "Protects 1M+ monthly organic traffic during domain rebrands, CMS replatforms, and URL architecture upgrades."
+      },
+      {
+        "concept": "Template-Cohort Core Update Forensics",
+        "definition": "Segmenting organic traffic drops by URL template, intent class, and query cohort immediately after a Google Core Update to isolate root causes instead of making blind site-wide edits.",
+        "elaboration": "Core Updates rarely hit every section equally; cohort forensics pinpoint whether losses stem from thin programmatic templates, weak YMYL E-E-A-T, or SERP layout shifts.",
+        "industry_application": "Produces an evidence-backed recovery roadmap ahead of the next Core Update refresh cycle."
+      }
+    ],
+    "theory_content": {
+      "title": "Protecting Million-Visit Scale: Migration Guardrails & Core Update Forensics",
+      "content": "Growing to one million authentic monthly visits is wasted if a botched site migration or unaddressed Core Update wipes out half the domain overnight. A Senior SEO Engineer & Analyst enforces single-hop 1:1 redirect maps, runs automated staging noindex leak checks, and performs template-cohort Core Update forensics to defend and recover organic revenue.",
+      "practical_takeaway": "Never launch a migration without 100% single-hop 301 coverage of top backlink/traffic URLs and an automated post-deploy check verifying zero `noindex` or `robots.txt` leaks.",
+      "analogy": "Like moving a major library to a new building: every call number needs a direct forwarding slip to its exact new shelf, and you must unlock the front doors on opening morning.",
+      "industry_case_study": "After a Next.js replatform, an enterprise publisher lost 54% of organic traffic in 10 days. An autonomous migration forensic agent discovered 3,200 legacy URLs redirecting to the homepage plus a leaked `X-Robots-Tag: noindex` header on `/guides/`. Restoring 1:1 301s and stripping the header recovered 97% of traffic within 4 weeks.",
+      "card_titles": [
+        "1. 1:1 Single-Hop 301 Maps",
+        "2. Launch Leak Guardrails",
+        "3. Cohort Update Forensics"
+      ],
+      "card_a": "Map every legacy URL with traffic or backlinks to its closest semantic equivalent in a single 301 hop—never bulk-redirect to the homepage.",
+      "card_b": "Automate CI/CD checks for leaked staging noindex headers, broken canonicals, missing SSR HTML, and 404 spikes within 5 minutes of deploy.",
+      "card_c": "Segment Core Update drops by URL template and intent cohort to fix the exact underperforming sections rather than guessing.",
+      "highlight": [
+        "single-hop 1:1 redirect maps",
+        "staging noindex leak checks",
+        "template-cohort Core Update forensics"
+      ]
+    },
+    "interactive_questions": [
+      {
+        "id": "seo-ex-1501",
+        "componentId": "seo-day15-site-migration-core-update-recovery",
+        "dayNumber": 15,
+        "difficulty": "hard",
+        "title": "Diagnose Post-Migration Traffic Collapse & Redirect Defects",
+        "prompt": "Seven days after a CMS migration from `/articles/{slug}` to `/resources/{category}/{slug}`, organic traffic dropped 46% (from 1.05M to 567k monthly run-rate). Telemetry shows 1,420 legacy URLs redirect in 3-hop 302 chains or bulk-redirect to `/`, and `/resources/guides/*` is emitting `X-Robots-Tag: noindex` from staging.",
+        "question": "What is the exact emergency remediation sequence the SEO agent must execute?",
+        "options": [
+          "Wait 6 months to see if Googlebot figures out the new URLs on its own",
+          "Immediately strip the leaked `X-Robots-Tag: noindex` header, deploy single-hop 1:1 HTTP 301 redirects from every legacy URL to its exact new `/resources/{category}/{slug}` match, update internal links/sitemaps, and trigger recrawling",
+          "Revert `robots.txt` to `Disallow: /` until the next quarter",
+          "Redirect all 1,420 legacy URLs to `/404` so Google stops crawling them"
+        ],
+        "answer": "Immediately strip the leaked `X-Robots-Tag: noindex` header, deploy single-hop 1:1 HTTP 301 redirects from every legacy URL to its exact new `/resources/{category}/{slug}` match, update internal links/sitemaps, and trigger recrawling",
+        "correctAnswerIndex": 1,
+        "explanation": "A leaked `noindex` header actively de-indexes live pages, while bulk homepage redirects and 3-hop 302 chains bleed PageRank and trigger soft-404s. Stripping `noindex` and enforcing single-hop 1:1 301 parity halts de-indexation and transfers full authority.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Wait 6 months to see if Googlebot figures out the new URLs on its own",
+            "feedback": "Waiting while `noindex` is live guarantees complete de-indexation of the `/resources/guides/*` section."
+          },
+          {
+            "option": "Revert `robots.txt` to `Disallow: /` until the next quarter",
+            "feedback": "Blocking crawlers stops Google from ever seeing your fixed redirects or removed `noindex` headers."
+          },
+          {
+            "option": "Redirect all 1,420 legacy URLs to `/404` so Google stops crawling them",
+            "feedback": "Returning 404 on high-authority legacy URLs permanently forfeits all external backlinks pointing to them."
+          }
+        ],
+        "tags": [
+          "site-migration",
+          "301-redirects",
+          "noindex-leak",
+          "forensics"
+        ],
+        "nature": "forensic_audit",
+        "logs": [
+          {
+            "timestamp": "15:10:01",
+            "level": "info",
+            "message": "MIGRATION_GUARD: Diffed 18,400 legacy URLs against post-launch production headers."
+          },
+          {
+            "timestamp": "15:10:02",
+            "level": "error",
+            "message": "CRITICAL_LEAK: /resources/guides/* serving HTTP header 'X-Robots-Tag: noindex' from staging config."
+          },
+          {
+            "timestamp": "15:10:03",
+            "level": "warn",
+            "message": "REDIRECT_AUDIT: 1,420 legacy URLs hit 3-hop 302 chains or bulk-redirect to homepage (soft-404)."
+          }
+        ],
+        "expectedToolCalls": [
+          {
+            "toolName": "audit_migration_redirect_parity",
+            "args": {
+              "legacySitemap": "pre-migration-urls.csv",
+              "checkNoindexHeaders": true,
+              "maxHops": 1
+            },
+            "purpose": "Detect leaked noindex directives, homepage soft-404 redirects, and multi-hop chains"
+          }
+        ],
+        "roleSpecificData": {
+          "type": "seo",
+          "data": {
+            "targetKeyword": "Zero Loss Site Migration",
+            "searchVolume": 14800,
+            "searchIntent": "informational",
+            "migrationForensics": {
+              "eventType": "domain_migration",
+              "preEventMonthlyVisits": 1050000,
+              "postEventMonthlyVisits": 567000,
+              "redirectCoveragePct": 68,
+              "redirectChainCount": 1420,
+              "templateCohorts": [
+                { "template": "/resources/guides/*", "trafficDeltaPct": -74, "primaryCause": "Leaked staging X-Robots-Tag: noindex header" },
+                { "template": "/articles/* (Legacy)", "trafficDeltaPct": -52, "primaryCause": "3-hop 302 chains & bulk redirects to homepage" },
+                { "template": "/pricing & /product/*", "trafficDeltaPct": -4, "primaryCause": "Clean 1:1 301 parity preserved" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "seo-ex-1502",
+        "componentId": "seo-day15-site-migration-core-update-recovery",
+        "dayNumber": 15,
+        "difficulty": "hard",
+        "title": "Isolate Root Cause During a Google Core Update Drop",
+        "prompt": "Following a Google Core Update, site-wide organic traffic falls 28%. Template-cohort segmentation reveals `/product/*` is up +6%, `/docs/*` is flat (0%), and `/glossary/*` (4,500 short AI-drafted definition pages) dropped -71%.",
+        "question": "How should the SEO agent guide recovery based on this cohort evidence?",
+        "options": [
+          "Redesign the `/product/*` and `/docs/*` templates immediately since total traffic fell",
+          "Isolate remediation to `/glossary/*`: prune or consolidate thin low-value definition pages, enrich top-demand entries with first-hand technical examples and author review, and monitor recovery across the next core refresh",
+          "Change the domain name completely to escape the Core Update",
+          "Delete the XML sitemap and double ad spend without touching `/glossary/*`"
+        ],
+        "answer": "Isolate remediation to `/glossary/*`: prune or consolidate thin low-value definition pages, enrich top-demand entries with first-hand technical examples and author review, and monitor recovery across the next core refresh",
+        "correctAnswerIndex": 1,
+        "explanation": "Cohort segmentation proves the domain's core product and documentation templates are healthy (+6% and 0%). The loss is concentrated in thin `/glossary/*` pages, which must be pruned, consolidated, or substantially upgraded to restore site-wide quality signals.",
+        "wrong_answer_feedback": [
+          {
+            "option": "Redesign the `/product/*` and `/docs/*` templates immediately since total traffic fell",
+            "feedback": "Breaking healthy templates that gained +6% risks compounding the traffic loss."
+          },
+          {
+            "option": "Change the domain name completely to escape the Core Update",
+            "feedback": "Migrating thin content to a new domain carries the same quality problems forward while losing brand authority."
+          },
+          {
+            "option": "Delete the XML sitemap and double ad spend without touching `/glossary/*`",
+            "feedback": "Leaving 4,500 unhelpful pages indexed keeps site-wide quality classifiers depressed."
+          }
+        ],
+        "tags": [
+          "core-update",
+          "cohort-forensics",
+          "content-pruning"
+        ],
+        "nature": "forensic_audit"
       }
     ]
   }

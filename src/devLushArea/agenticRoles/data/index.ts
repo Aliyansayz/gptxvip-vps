@@ -10,7 +10,7 @@ import { industryRoleChapters } from './industryRoleChapters';
 
 import { AgenticRoleChapter, AgenticRoleDefinition } from '../agenticRoleTypes';
 
-export const seoAgenticChapters = [...seoData, ...industryRoleChapters.seo] as AgenticRoleChapter[];
+export const seoAgenticChapters = [...seoData, ...industryRoleChapters.seo].sort((a, b) => a.day - b.day) as AgenticRoleChapter[];
 export const smmAgenticChapters = smmData as AgenticRoleChapter[];
 export const securityAgenticChapters = securityData as AgenticRoleChapter[];
 export const accountantAgenticChapters = [...accountantData, ...industryRoleChapters.accountant] as AgenticRoleChapter[];
@@ -50,17 +50,30 @@ export const agenticRolesChaptersRaw: AgenticRoleChapter[] = [
 export const agenticRoleDefinitions: AgenticRoleDefinition[] = [
   {
     id: 'seo-agentic-analyst',
-    title: 'SEO Agentic Analyst',
-    shortTitle: 'SEO Analyst',
+    title: 'Senior SEO Engineer & Analyst',
+    shortTitle: 'Senior SEO Eng',
     roleDomain: 'seo',
-    tagline: 'Autonomous search intelligence, entity graphs, and technical performance profiling.',
-    description: 'Master autonomous SERP intent decomposition, nested Schema.org Knowledge Graphs, and Core Web Vitals optimization.',
-    longDescription: 'Prepare as an enterprise AI SEO Analyst. Build autonomous scrapers that detect intent shifts, construct directed PageRank link equity graphs, and implement canonical guardrails against search ranking demotions.',
+    tagline: 'Production search engineering, crawl-pipeline architecture, entity graphs, and causal growth analytics for 1M+ organic scale.',
+    description: 'Architect enterprise crawl pipelines, SSR/hydration performance budgets, programmatic SEO quality gates, Knowledge Graph JSON-LD, PageRank link topology, GEO citation engineering, international hreflang, and zero-loss migrations.',
+    longDescription: 'Operate as a Senior SEO Engineer & Analyst owning organic acquisition at 1M+ authentic monthly visits. Design automated SERP intent classifiers, linked Schema.org @graph pipelines, sparse-matrix PageRank optimizers, Edge/SSR Core Web Vitals budgets, server-log crawl-budget telemetry, anti-thin programmatic SEO gates, hub-and-spoke canonical consolidation, E-E-A-T & digital PR systems, RAG/AI Overview citation engineering, multi-region hreflang infrastructure, causal CTR split-tests, and CI/CD-guarded zero-loss site migrations.',
     iconName: 'Search',
     accentColor: 'emerald',
     totalDays: seoAgenticChapters.length,
-    careerLevel: 'Junior AI Analyst',
-    requiredSkills: ['SERP Scraping', 'Knowledge Graph Schema', 'PageRank Topology', 'Core Web Vitals', 'Canonical Governance'],
+    careerLevel: 'Senior Engineer & Analyst',
+    requiredSkills: [
+      'SERP Vector Intent Modeling',
+      'JSON-LD @graph Engineering',
+      'Directed PageRank Topology',
+      'SSR & Hydration CWV Budgets',
+      'Edge Canonical & Crawl Logs',
+      'Programmatic SEO Quality Gates',
+      'Topical Clusters & 301 Graphs',
+      'E-E-A-T & Digital PR Systems',
+      'AI Overviews & RAG/GEO',
+      'Multi-Region Hreflang Infra',
+      'Causal CTR Experimentation',
+      'Zero-Loss Migration Forensics',
+    ],
     chapters: seoAgenticChapters,
   },
   {

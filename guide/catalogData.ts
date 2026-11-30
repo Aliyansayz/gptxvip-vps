@@ -1,4 +1,4 @@
-export type GuideCategory = "all" | "operations" | "ai" | "security" | "finance";
+export type GuideCategory = "all" | "operations" | "ai" | "security" | "finance" | "eda";
 export type ManualCategory = GuideCategory;
 
 export interface GuideItem {

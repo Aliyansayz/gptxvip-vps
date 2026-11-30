@@ -9,9 +9,9 @@ export interface AgenticRoleUseCase {
 // Cover every registered role domain; adding a domain requires its use-case copy.
 const useCases: Record<RoleDomain, AgenticRoleUseCase> = {
   seo: {
-    situation: 'A page loses search visibility as intent and technical signals change.',
-    decision: 'Inspect intent, structured data, internal links, and performance before choosing a fix.',
-    evidence: 'Explain which signal supports the next optimization step.',
+    situation: 'A high-scale production site targeting 1M+ authentic monthly organic visits faces crawl-budget waste, hydration regressions, thin pSEO risk, cannibalization, AI Overview shifts, or migration drops.',
+    decision: 'Engineer SERP vector intent classifiers, linked @graph schema, PageRank topology, SSR/INP budgets, server-log crawl rules, pSEO quality gates, GEO citations, hreflang infra, causal CTR tests, and 1:1 301 CI gates.',
+    evidence: 'Cite reverse-DNS log telemetry, entity embeddings, CrUX p75 traces, retrieval cosine scores, causal p-values, or template cohorts behind every production change.',
   },
   smm: {
     situation: 'A social campaign loses reach or ROAS as hooks, frequency, audience overlap, or attribution drift.',

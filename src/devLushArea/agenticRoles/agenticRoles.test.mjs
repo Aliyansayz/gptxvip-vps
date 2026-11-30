@@ -72,8 +72,6 @@ test('every chapter id is unique', () => {
  * component means deleting its line here.
  */
 const LEGACY_FALLBACK_CHAPTERS = new Set([
-  'seo-day6-local-search-demand-and-branch-coverage',
-  'seo-day7-search-revenue-attribution-and-content-refresh',
   'accountant-day6-invoice-po-and-goods-receipt-reconciliation',
   'accountant-day7-cash-collection-and-receivables-risk',
   'commerce-day6-sku-store-replenishment-and-safety-stock',

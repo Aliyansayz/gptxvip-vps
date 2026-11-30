@@ -37,6 +37,7 @@ export type RoleNatureCategory =
 export type CareerLevel = 
   | 'Junior AI Analyst' 
   | 'Mid AI Engineer' 
+  | 'Senior Engineer & Analyst'
   | 'Senior Agentic Architect';
 
 /**
@@ -101,6 +102,66 @@ export interface SeoDomainData {
     inpMs: number;
     ttfbMs: number;
     payloadKb: number;
+  };
+  crawlBudgetAudit?: {
+    dailyBotHits: number;
+    wastedCrawlPct: number;
+    indexableRatioPct: number;
+    statusBreakdown: Array<{ code: string; label: string; sharePct: number; status: 'healthy' | 'warn' | 'critical' }>;
+    templateTraps: Array<{ pattern: string; botHitsPerDay: number; indexedUrls: number; recommendedAction: string }>;
+  };
+  programmaticSeoGate?: {
+    templateName: string;
+    candidatePages: number;
+    uniqueDataDensityPct: number;
+    serpOverlapPct: number;
+    indexablePassCount: number;
+    quarantinedCount: number;
+    samples: Array<{ url: string; uniqueRecords: number; intentMatchPct: number; verdict: 'index' | 'noindex' }>;
+  };
+  topicalClusterAudit?: {
+    pillarTopic: string;
+    clusterCoveragePct: number;
+    cannibalizingUrls: Array<{ url: string; avgPosition: number; impressions: number; ctrPct: number; backlinks: number }>;
+    recommendedPrimaryUrl: string;
+  };
+  authorityLinkAudit?: {
+    domainRating: number;
+    referringDomains: number;
+    brandedAnchorPct: number;
+    exactMatchAnchorPct: number;
+    toxicScorePct: number;
+    eeatChecks: Array<{ signal: string; status: 'pass' | 'warn' | 'fail'; detail: string }>;
+  };
+  aiSearchGeoAudit?: {
+    targetQuery: string;
+    aiOverviewTriggered: boolean;
+    citationSharePct: number;
+    passageRetrievalScore: number;
+    variants: Array<{ id: string; label: string; retrievalScore: number; citationProbabilityPct: number; excerpt: string }>;
+  };
+  internationalHreflangAudit?: {
+    locales: Array<{ locale: string; url: string; canonicalUrl: string; hasReturnTag: boolean; ipRedirectBlocked: boolean; status: 'valid' | 'broken' }>;
+    xDefaultUrl: string;
+  };
+  ctrExperiment?: {
+    queryCluster: string;
+    monthlyImpressions: number;
+    avgPosition: number;
+    controlTitle: string;
+    variantTitle: string;
+    controlCtrPct: number;
+    variantCtrPct: number;
+    pValue: number;
+    projectedMonthlyLiftVisits: number;
+  };
+  migrationForensics?: {
+    eventType: 'domain_migration' | 'core_update';
+    preEventMonthlyVisits: number;
+    postEventMonthlyVisits: number;
+    redirectCoveragePct: number;
+    redirectChainCount: number;
+    templateCohorts: Array<{ template: string; trafficDeltaPct: number; primaryCause: string }>;
   };
 }
 

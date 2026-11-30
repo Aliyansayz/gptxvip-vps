@@ -23,7 +23,7 @@ interface AgenticRolesLayoutProps {
 }
 
 const MOBILE_ROLE_LABELS: Record<string, string> = {
-  'seo-agentic-analyst': 'SEO Analyst',
+  'seo-agentic-analyst': 'Senior SEO',
   'smm-agentic-analyst': 'SMM Analyst',
   'llm-web-security-engineer': 'LLM/Web Security',
   'agentic-accountant': 'Accounting',

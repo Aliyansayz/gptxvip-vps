@@ -30,7 +30,7 @@ type ExistingRoleDomain = Exclude<RoleDomain, 'mobility' | 'retail' | 'procureme
 const baseRoleThemes: Record<ExistingRoleDomain, RoleThemeTokens> = {
   seo: {
     domain: 'seo',
-    title: 'SEO Agentic Analyst',
+    title: 'Senior SEO Engineer & Analyst',
     text: 'text-emerald-700 dark:text-emerald-400',
     textMuted: 'text-emerald-600/80 dark:text-emerald-300/80',
     bg: 'bg-emerald-600 hover:bg-emerald-500',
@@ -375,6 +375,11 @@ export function getCareerLevelBadge(level: CareerLevel | string): {
       return {
         label: 'Senior Architect',
         badgeClass: 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-400 border border-purple-500/30',
+      };
+    case 'Senior Engineer & Analyst':
+      return {
+        label: 'Senior Engineer & Analyst',
+        badgeClass: 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 border border-emerald-500/30',
       };
     case 'Mid AI Engineer':
       return {

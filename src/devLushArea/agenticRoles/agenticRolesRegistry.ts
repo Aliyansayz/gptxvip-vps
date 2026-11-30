@@ -1,12 +1,22 @@
 import React from 'react';
 import FallbackRoleActivity, { ActivityComponentProps } from './activities/FallbackRoleActivity';
 
-// 1. SEO Agentic Analyst (Days 1..5)
+// 1. SEO Agentic Analyst (Days 1..15)
 import SerpIntentAuditActivity from './activities/seo/SerpIntentAuditActivity';
 import SchemaGraphExtractionActivity from './activities/seo/SchemaGraphExtractionActivity';
 import InternalLinkPageRankActivity from './activities/seo/InternalLinkPageRankActivity';
 import CoreWebVitalsHydrationActivity from './activities/seo/CoreWebVitalsHydrationActivity';
 import ContentOptimizationAgentActivity from './activities/seo/ContentOptimizationAgentActivity';
+import LocalSearchCoverageActivity from './activities/seo/LocalSearchCoverageActivity';
+import SearchRevenueRefreshActivity from './activities/seo/SearchRevenueRefreshActivity';
+import CrawlBudgetLogAnalysisActivity from './activities/seo/CrawlBudgetLogAnalysisActivity';
+import ProgrammaticSeoQualityGateActivity from './activities/seo/ProgrammaticSeoQualityGateActivity';
+import TopicalAuthorityCannibalizationActivity from './activities/seo/TopicalAuthorityCannibalizationActivity';
+import EeatAuthorityDigitalPrActivity from './activities/seo/EeatAuthorityDigitalPrActivity';
+import AiSearchGeoCitationActivity from './activities/seo/AiSearchGeoCitationActivity';
+import InternationalHreflangActivity from './activities/seo/InternationalHreflangActivity';
+import SerpCtrExperimentActivity from './activities/seo/SerpCtrExperimentActivity';
+import SiteMigrationForensicsActivity from './activities/seo/SiteMigrationForensicsActivity';
 
 // 1b. SMM (Social Media Marketing) Analyst (Days 1..5)
 import HookRetentionAuditActivity from './activities/smm/HookRetentionAuditActivity';
@@ -77,12 +87,22 @@ export type { ActivityComponentProps };
  * `roleRegistrations` test asserts every registered chapter resolves here.
  */
 export const agenticRolesRegistry: Record<string, React.ComponentType<ActivityComponentProps>> = {
-  // 1. SEO Agentic Analyst (Days 1..5)
+  // 1. SEO Agentic Analyst (Days 1..15)
   'seo-day1-serp-intent': SerpIntentAuditActivity,
   'seo-day2-schema-graph': SchemaGraphExtractionActivity,
   'seo-day3-link-graph': InternalLinkPageRankActivity,
   'seo-day4-web-vitals': CoreWebVitalsHydrationActivity,
   'seo-day5-content-optimizer': ContentOptimizationAgentActivity,
+  'seo-day6-local-search-demand-and-branch-coverage': LocalSearchCoverageActivity,
+  'seo-day7-search-revenue-attribution-and-content-refresh': SearchRevenueRefreshActivity,
+  'seo-day8-crawl-budget-log-analysis': CrawlBudgetLogAnalysisActivity,
+  'seo-day9-programmatic-seo-architecture': ProgrammaticSeoQualityGateActivity,
+  'seo-day10-topical-authority-hub-spoke': TopicalAuthorityCannibalizationActivity,
+  'seo-day11-eeat-authority-digital-pr': EeatAuthorityDigitalPrActivity,
+  'seo-day12-ai-search-geo-optimization': AiSearchGeoCitationActivity,
+  'seo-day13-international-hreflang-seo': InternationalHreflangActivity,
+  'seo-day14-serp-ctr-experiments': SerpCtrExperimentActivity,
+  'seo-day15-site-migration-core-update-recovery': SiteMigrationForensicsActivity,
 
   // 1b. SMM (Social Media Marketing) Analyst (Days 1..5)
   'smm-day1-hook-retention': HookRetentionAuditActivity,

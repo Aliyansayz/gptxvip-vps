@@ -103,7 +103,7 @@ export default function Catalog() {
           <div className="console-head"><span><i></i>GUIDE INDEX</span><b>LIVE</b></div>
           <div className="console-metrics">
             <div><small>GUIDES</small><strong>08</strong><em>INDEXED</em></div>
-            <div><small>COLLECTIONS</small><strong>04</strong><em>ACTIVE</em></div>
+            <div><small>COLLECTIONS</small><strong>05</strong><em>ACTIVE</em></div>
             <div><small>AVG. PAGES</small><strong>03</strong><em>QUICK READ</em></div>
           </div>
           <div className="signal-chart" aria-hidden="true">
@@ -143,8 +143,8 @@ export default function Catalog() {
 
     <section className="energy-strip" aria-hidden="true">
       <div className="energy-track">
-        <span>DISTRIBUTION</span><i>✳</i><span>AI AGENTS</span><i>✳</i><span>CYBERSECURITY</span><i>✳</i><span>MARKET INTELLIGENCE</span><i>✳</i><span>ERP</span><i>✳</i><span>SUPPORT</span><i>✳</i>
-        <span>DISTRIBUTION</span><i>✳</i><span>AI AGENTS</span><i>✳</i><span>CYBERSECURITY</span><i>✳</i><span>MARKET INTELLIGENCE</span><i>✳</i><span>ERP</span><i>✳</i><span>SUPPORT</span><i>✳</i>
+        <span>DISTRIBUTION</span><i>✳</i><span>AI AGENTS</span><i>✳</i><span>CYBERSECURITY</span><i>✳</i><span>MARKET INTELLIGENCE</span><i>✳</i><span>ERP</span><i>✳</i><span>SUPPORT</span><i>✳</i><span>EDA AGENTS &amp; SYSTEMS</span><i>✳</i>
+        <span>DISTRIBUTION</span><i>✳</i><span>AI AGENTS</span><i>✳</i><span>CYBERSECURITY</span><i>✳</i><span>MARKET INTELLIGENCE</span><i>✳</i><span>ERP</span><i>✳</i><span>SUPPORT</span><i>✳</i><span>EDA AGENTS &amp; SYSTEMS</span><i>✳</i>
       </div>
     </section>
 
@@ -197,6 +197,7 @@ export default function Catalog() {
             <button type="button" className={filter === "ai" ? "filter active" : "filter"} aria-pressed={filter === "ai"} onClick={() => setFilter("ai")}>AI AGENTS</button>
             <button type="button" className={filter === "security" ? "filter active" : "filter"} aria-pressed={filter === "security"} onClick={() => setFilter("security")}>SECURITY</button>
             <button type="button" className={filter === "finance" ? "filter active" : "filter"} aria-pressed={filter === "finance"} onClick={() => setFilter("finance")}>FINANCE</button>
+            <button type="button" className={filter === "eda" ? "filter active" : "filter"} aria-pressed={filter === "eda"} onClick={() => setFilter("eda")}>EDA AGENTS &amp; SYSTEMS</button>
           </div>
         </div>
       </div>
@@ -301,6 +302,7 @@ export default function Catalog() {
         <article tabIndex={0} role="button" aria-label="Browse ai guides" onClick={() => browseCollection("ai")} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); browseCollection("ai"); } } }><span>02.</span><div><small>AI AGENTS</small><h3>Observe.<br />Reason. Act.</h3></div><b>4 GUIDES ↗</b></article>
         <article tabIndex={0} role="button" aria-label="Browse security guides" onClick={() => browseCollection("security")} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); browseCollection("security"); } } }><span>03.</span><div><small>SECURITY</small><h3>Find risk.<br />Close gaps.</h3></div><b>1 GUIDE ↗</b></article>
         <article tabIndex={0} role="button" aria-label="Browse finance guides" onClick={() => browseCollection("finance")} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); browseCollection("finance"); } } }><span>04.</span><div><small>FINANCE</small><h3>Process cases.<br />Resolve value.</h3></div><b>1 GUIDE ↗</b></article>
+        <article tabIndex={0} role="button" aria-label="Browse EDA Agents and Systems guides" onClick={() => browseCollection("eda")} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); browseCollection("eda"); } } }><span>05.</span><div><small>EDA AGENTS AND SYSTEMS</small><h3>Automate flows.<br />Verify systems.</h3></div><b>0 GUIDES ↗</b></article>
       </div>
     </section>
 
