@@ -1,723 +1,801 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    ArrowRight,
-    Bot,
-    ChevronLeft,
-    ChevronRight,
-    Clock,
-    FlaskConical,
-    Layers,
-    Network,
-    Pause,
-    Play,
-    ShieldCheck,
-    Sparkles,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Copy,
+  Layers,
+  Loader2,
+  Search,
+  Sparkles,
+  Tag,
+  X,
 } from 'lucide-react';
-import { agentLabTopics, getAgentLabTopic } from '../devLushArea/agentLabsData';
-import AgentTopicPreview from '../devLushArea/components/AgentTopicPreview';
-// Extension is pinned: a case-insensitive filesystem resolves the extension-less
-// specifier to the sibling `agenticRoleUseCases.ts` data module, which exports no
-// component. `allowImportingTsExtensions` is on in tsconfig for exactly this.
-import { AgenticRoleUseCases } from '../devLushArea/landingPage/AgenticRoleUseCases.tsx';
-import { AgenticArticlePreview } from '../devLushArea/landingPage/AgenticArticlePreview';
-import { agenticRoleDefinitions } from '../devLushArea/agenticRoles/data';
-import { ContactForm } from '../shared/components/ContactForm';
-import { getAgenticRoleHref } from '../devLushArea/agenticRoles/roleRoutes';
-import { AnimatePresence, motion } from 'motion/react';
+import { Toaster, toast } from 'sonner';
+import type {
+  PromptCatalogItemDto,
+  PromptCategoryDto,
+} from '../shared/mediaAndCatalogContracts';
+import { cmsApiClient } from '../services/cmsApiClient';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { Reveal, RevealGroup, RevealItem } from '../shared/components/Reveal';
-import QuotePanel from '../shared/components/QuotePanel';
+import { ContactForm } from '../shared/components/ContactForm';
+import { GdprConsentBanner } from '../legal/GdprConsentBanner';
 
 export interface RootHomePageProps {
-    onNavigateFinhub?: () => void;
-    onNavigateCodeConcepts?: () => void;
-    onNavigateAlgoTrading?: () => void;
-    onNavigateDevLush?: () => void;
-    onNavigateAgents?: () => void;
-    onNavigateAgentWorkspace?: () => void;
-    onNavigateBlogs?: () => void;
-    onNavigateSoftware?: () => void;
-    onNavigateAgentArea?: () => void;
-    onNavigateContact?: () => void;
+  onNavigateFinhub?: () => void;
+  onNavigateCodeConcepts?: () => void;
+  onNavigateAlgoTrading?: () => void;
+  onNavigateDevLush?: () => void;
+  onNavigateAgents?: () => void;
+  onNavigateAgentWorkspace?: () => void;
+  onNavigateBlogs?: () => void;
+  onNavigateSoftware?: () => void;
+  onNavigateAgentArea?: () => void;
+  onNavigateContact?: () => void;
 }
 
-/**
- * Semantic accent tokens following the Vireon SOC Teal + Sky Blue + Violet
- * palette (avoiding yellow), anchored by Obsidian `#0B131E`.
- */
-type Tone = 'teal' | 'sky' | 'violet' | 'deep';
+const MODEL_FILTERS = ['all', 'Nano Banana', 'ChatGPT', 'Gemini', 'Midjourney', 'Flux'];
 
-const slides: Array<{
-    eyebrow: string;
-    title: string;
-    body: string;
-    label: string;
-    detail: string;
-    tone: Tone;
-    topicSlug?: string;
-}> = [
-    {
-        eyebrow: 'Applied Agent Roles',
-        title: 'Deploy specialized agent roles.',
-        body: 'Explore autonomous personas across operations, compliance auditing, engineering oversight, and quantitative analysis.',
-        label: 'Agent roles',
-        detail: 'Role → workflow → output',
-        tone: 'teal',
-    },
-    {
-        eyebrow: 'Enterprise Sandboxes',
-        title: 'Test-drive real enterprise prototypes.',
-        body: 'Explore interactive sandboxes for threat detection, asset tokenization models, and automated compliance auditing.',
-        label: 'Case study sandboxes',
-        detail: 'Sandbox → blueprint → telemetry',
-        tone: 'sky',
-    },
-    {
-        eyebrow: 'Agent Labs',
-        title: 'Explore how agent systems fit together.',
-        body: 'Browse topics about agent types, memory, orchestration, and applied enterprise examples.',
-        label: 'Agent learning',
-        detail: 'Topic → mechanism → example',
-        tone: 'violet',
-        topicSlug: 'agent-architectures',
-    },
+const FAQS = [
+  {
+    q: 'Which AI image tools do these prompts work with?',
+    a: 'Every prompt is tuned for reference-photo editing and generation across Nano Banana, ChatGPT (GPT Image), Gemini, Midjourney, and Flux.',
+  },
+  {
+    q: 'Are the prompt libraries free to copy and use commercially?',
+    a: 'Yes. Browse any category, copy prompts in one click with zero signup, and adapt them for e-commerce stores, menus, lookbooks, ads, and client work.',
+  },
+  {
+    q: 'How do I preserve my product label or facial likeness?',
+    a: 'Attach a clear reference photo when pasting the prompt and keep the opening preservation clause intact (for example, "Preserve the exact product / facial features from the reference photo").',
+  },
+  {
+    q: 'Can you create a custom prompt pack for my brand or store?',
+    a: 'Yes. Use the request form below to share your product category, lighting mood, or brand style and we will publish or tailor a dedicated library.',
+  },
 ];
-
-const intentBlocks: Array<{
-    icon: React.ElementType;
-    title: string;
-    body: string;
-    action: string;
-    audience: string;
-    result: string;
-    effort: string;
-    tone: Tone;
-    handlerIndex: number;
-}> = [
-    {
-        icon: Bot,
-        title: 'Explore agent roles',
-        body: 'Test autonomous agent workflows across operations, compliance auditing, engineering oversight, and quantitative analysis.',
-        action: 'Inspect Agent Roles',
-        audience: 'For practical deployment',
-        result: 'Leave with an actionable role blueprint and operational flow',
-        effort: 'Hands-on role simulation',
-        tone: 'teal',
-        handlerIndex: 0,
-    },
-    {
-        icon: Layers,
-        title: 'Test an enterprise case study',
-        body: 'Inspect production-grade sandboxes with live parameter tuning, system telemetry, and architecture blueprints.',
-        action: 'Explore Case Studies',
-        audience: 'For solution architects',
-        result: 'Leave with a working system blueprint & live demo',
-        effort: '10-minute sandbox run',
-        tone: 'sky',
-        handlerIndex: 1,
-    },
-    {
-        icon: Network,
-        title: 'Explore an agent topic',
-        body: 'Browse interactive topics covering agent architecture, memory, orchestration, and applied scenarios.',
-        action: 'Start an Agent Lab',
-        audience: 'For hands-on agent learning',
-        result: 'Leave with a traced agent mechanism',
-        effort: 'Choose a topic and a chapter',
-        tone: 'violet',
-        handlerIndex: 2,
-    },
-    {
-        icon: Bot,
-        title: 'Read Agent Research',
-        body: 'Deep-dive editorial articles on multi-agent coordination, consensus mechanisms, and emergent behaviors with interactive simulations.',
-        action: 'Open Agent Area',
-        audience: 'For deep technical reading',
-        result: 'Leave with a mental model of agent system dynamics',
-        effort: 'Read at your own pace',
-        tone: 'deep',
-        handlerIndex: 3,
-    },
-];
-
-const toneStyles: Record<Tone, { soft: string; text: string; border: string; solid: string; onGlass: string }> = {
-    teal: { soft: 'bg-[#CCFBF1]', text: 'text-[#0F766E]', border: 'border-[#5EEAD4]', solid: 'bg-[#2DD4BF]', onGlass: 'text-[#5EEAD4]' },
-    sky: { soft: 'bg-[#E0F2FE]', text: 'text-[#0369A1]', border: 'border-[#7DD3FC]', solid: 'bg-[#38BDF8]', onGlass: 'text-[#38BDF8]' },
-    violet: { soft: 'bg-[#EDE9FE]', text: 'text-[#6D28D9]', border: 'border-[#C4B5FD]', solid: 'bg-[#A78BFA]', onGlass: 'text-[#C4B5FD]' },
-    deep: { soft: 'bg-slate-900/[0.06]', text: 'text-[#0F172A]', border: 'border-slate-300', solid: 'bg-[#0F172A]', onGlass: 'text-white' },
-};
 
 export const RootHomePage: React.FC<RootHomePageProps> = ({
-    onNavigateFinhub = () => window.location.assign('/finhub'),
-    onNavigateCodeConcepts = () => window.location.assign('/code_concepts/general'),
-    onNavigateAlgoTrading = () => window.location.assign('/code_concepts/algo_trading'),
-    onNavigateDevLush,
-    onNavigateAgents,
-    onNavigateAgentWorkspace,
-    onNavigateBlogs = () => window.location.assign('/blogs'),
-    onNavigateSoftware = () => window.location.assign('/guide'),
-    onNavigateAgentArea = () => window.location.assign('/agent-area'),
-    onNavigateContact,
+  onNavigateSoftware = () => window.location.assign('/guide'),
+  onNavigateContact,
 }) => {
-    const navigateAgents = onNavigateAgents || onNavigateDevLush || (() => window.location.assign('/agents'));
-    const navigateAgentArea = onNavigateAgentArea;
+  const [categories, setCategories] = useState<PromptCategoryDto[]>([]);
+  const [prompts, setPrompts] = useState<PromptCatalogItemDto[]>([]);
+  const [loading, setLoading] = useState(true);
 
-    const navigateUseCases = () => {
-        if ((window as any).smartNavigate) {
-            (window as any).smartNavigate('/resources/usecases');
-        } else {
-            window.location.assign('/resources/usecases');
+  const [heroQuery, setHeroQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [modelFilter, setModelFilter] = useState('all');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [activePromptModal, setActivePromptModal] =
+    useState<PromptCatalogItemDto | null>(null);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'GPTX.VIP — Curated AI Photo Editing & Visual Prompt Catalog';
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
+  const loadCatalog = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await cmsApiClient.getPublicCatalog();
+      setCategories(data.categories);
+      setPrompts(data.prompts);
+    } catch {
+      // Quiet fallback; UI shows empty state gracefully
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  const heroMosaicItems = useMemo(() => {
+    const picked: PromptCatalogItemDto[] = [];
+    const seenCats = new Set<string>();
+    for (const p of prompts) {
+      if (!p.previewImageUrl) continue;
+      if (!seenCats.has(p.categoryId)) {
+        picked.push(p);
+        seenCats.add(p.categoryId);
+      }
+      if (picked.length === 4) break;
+    }
+    if (picked.length < 4) {
+      for (const p of prompts) {
+        if (!p.previewImageUrl || picked.some((item) => item.id === p.id)) continue;
+        picked.push(p);
+        if (picked.length === 4) break;
+      }
+    }
+    return picked;
+  }, [prompts]);
+
+  const filteredPrompts = useMemo(() => {
+    const q = heroQuery.trim().toLowerCase();
+    return prompts
+      .filter((p) => {
+        if (categoryFilter !== 'all' && p.categorySlug !== categoryFilter) return false;
+        if (
+          modelFilter !== 'all' &&
+          !p.modelTags.some((m) => m.toLowerCase() === modelFilter.toLowerCase())
+        ) {
+          return false;
         }
-    };
+        if (!q) return true;
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.summary.toLowerCase().includes(q) ||
+          p.promptText.toLowerCase().includes(q) ||
+          (p.categoryName || '').toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 9);
+  }, [categoryFilter, heroQuery, modelFilter, prompts]);
 
-    const scrollToAgentRoles = () => {
-        const el = document.getElementById('agentic-role-use-cases-heading');
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-            navigateAgents();
-        }
-    };
+  const handleCopyPrompt = async (prompt: PromptCatalogItemDto) => {
+    try {
+      await navigator.clipboard.writeText(prompt.promptText);
+      setCopiedId(prompt.id);
+      toast.success(`Copied "${prompt.title}" — paste with your reference photo!`);
+      window.setTimeout(() => setCopiedId(null), 1800);
+      const res = await cmsApiClient.trackPromptCopy(prompt.slug).catch(() => null);
+      if (res) {
+        setPrompts((prev) =>
+          prev.map((item) =>
+            item.id === prompt.id ? { ...item, copyCount: res.copyCount } : item
+          )
+        );
+      }
+    } catch {
+      toast.error('Clipboard permission unavailable');
+    }
+  };
 
-    const [slideIndex, setSlideIndex] = useState(0);
-    const [isCarouselPaused, setIsCarouselPaused] = useState(false);
-    const [isCarouselHovered, setIsCarouselHovered] = useState(false);
-    const [isCarouselFocused, setIsCarouselFocused] = useState(false);
-    const [reducedMotion, setReducedMotion] = useState(false);
-    const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 768);
-    const slide = slides[slideIndex];
-    const isCarouselInteracting = isCarouselHovered || isCarouselFocused;
-    const slideTone = toneStyles[slide.tone];
-    const slideTopic = getAgentLabTopic(slide.topicSlug);
+  const handleHeroSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = heroQuery.trim();
+    if (trimmed) {
+      window.location.assign(`/catalog?q=${encodeURIComponent(trimmed)}`);
+    } else {
+      window.location.assign('/catalog');
+    }
+  };
 
-    useEffect(() => {
-        const previousTitle = document.title;
-        document.title = 'GPTX.VIP — Interactive AI Agent Workspaces & Applied Personas';
-        return () => {
-            document.title = previousTitle;
-        };
-    }, []);
+  const scrollToCategories = () => {
+    document.getElementById('categories')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
 
-    useEffect(() => {
-        const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const desktop = window.matchMedia('(min-width: 768px)');
-        const update = () => setReducedMotion(media.matches);
-        const updateDesktop = () => setIsDesktop(desktop.matches);
-        update();
-        updateDesktop();
-        media.addEventListener?.('change', update);
-        desktop.addEventListener?.('change', updateDesktop);
-        return () => {
-            media.removeEventListener?.('change', update);
-            desktop.removeEventListener?.('change', updateDesktop);
-        };
-    }, []);
+  return (
+    <div
+      className="min-h-screen overflow-x-hidden bg-[#f8f9f7] text-slate-950 selection:bg-[#d8ff38] selection:text-black"
+      style={{ fontFamily: "'DM Sans', sans-serif" }}
+    >
+      <Toaster position="top-center" />
+      <Navbar
+        variant="glass"
+        showAreaBadge={false}
+        onNavigateGuide={onNavigateSoftware}
+        onBookDemo={onNavigateContact}
+        searchPlaceholder="Search prompts…"
+      />
 
-    useEffect(() => {
-        if (reducedMotion || isCarouselPaused || isCarouselInteracting || !isDesktop) return;
-        const timer = window.setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 12000);
-        return () => window.clearInterval(timer);
-    }, [reducedMotion, isCarouselPaused, isCarouselInteracting, isDesktop]);
-
-    const moveSlide = (direction: number) => {
-        setSlideIndex((current) => (current + direction + slides.length) % slides.length);
-    };
-
-    const actions = [
-        scrollToAgentRoles,
-        navigateUseCases,
-        navigateAgents,
-        navigateAgentArea,
-        () => window.location.assign('/agents/templates')
-    ];
-
-    return (
-        <div
-            className="min-h-screen overflow-x-hidden bg-white text-[#0F172A] selection:bg-[#CCFBF1] selection:text-[#0F766E]"
-            style={{ fontFamily: "'DM Sans', sans-serif" }}
+      <main>
+        {/* -------------------------------------------------- 1. Hero (Prompt Catalog First) */}
+        <section
+          className="relative overflow-hidden bg-[#09090b] text-white"
+          style={{
+            background:
+              'radial-gradient(ellipse at 78% 18%, rgba(216, 255, 56, 0.12) 0, transparent 48%), radial-gradient(ellipse at 18% 85%, rgba(45, 212, 191, 0.12) 0, transparent 50%), #09090b',
+          }}
+          aria-labelledby="hero-heading"
         >
-            <Navbar
-                variant="default"
-                showPrototypesSubnav={true}
-                showAreaBadge={false}
-                onNavigateCodeConcepts={onNavigateCodeConcepts}
-                onNavigateAgentWorkspace={onNavigateAgentWorkspace}
-                onNavigateUseCases={navigateUseCases}
-                onNavigateBlogs={onNavigateBlogs}
-                onNavigateSoftware={onNavigateSoftware}
-                onBookDemo={onNavigateContact}
-            />
+          <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#d8ff38]/30 bg-[#d8ff38]/10 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#d8ff38]">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>AI Photo &amp; Visual Prompt Libraries</span>
+                </div>
 
-            <main>
-                {/* ---------------------------------------------------------------- hero (Vireon SOC Obsidian + Teal + Sky Blue palette) */}
-                <section
-                    className="relative overflow-hidden text-white"
-                    style={{
-                        background:
-                            'radial-gradient(ellipse at 76% 24%, rgba(14, 165, 233, 0.16) 0, transparent 52%), linear-gradient(160deg, #070d17 0%, #0B131E 60%, #0d2238 100%)',
-                    }}
-                    aria-labelledby="hero-heading"
+                <h1
+                  id="hero-heading"
+                  className="max-w-xl text-balance text-4xl font-bold leading-[1.04] tracking-[-0.035em] text-white sm:text-5xl lg:text-[3.4rem]"
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
-                    <div className="relative z-10 mx-auto max-w-6xl px-5 pb-10 pt-8 sm:px-8 sm:pt-10 lg:pb-12">
-                        <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
-                            <div>
-                                <Reveal from="none" duration={0.45}>
-                                    <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#CCFBF1]">
-                                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#2DD4BF]" />
-                                        Zero-Setup In-Browser Workspaces · Live Systems
-                                    </div>
-                                </Reveal>
+                  Studio-grade AI photo prompts,{' '}
+                  <span className="text-[#d8ff38]">ready in one click.</span>
+                </h1>
 
-                                <Reveal from="up" duration={0.65} delay={0.05}>
-                                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#38BDF8]">
-                                        Autonomous Systems &amp; Applied Architecture
-                                    </p>
-                                    <h1
-                                        id="hero-heading"
-                                        className="max-w-2xl text-balance text-3xl font-medium leading-[1.04] tracking-[-0.045em] text-white sm:text-5xl"
-                                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                                    >
-                                        See how agent systems and roles{' '}
-                                        <span className="text-[#5EEAD4] underline decoration-[#2DD4BF] decoration-[3px] underline-offset-[6px]">
-                                            actually work.
-                                        </span>
-                                    </h1>
-                                </Reveal>
+                <p className="max-w-lg text-sm leading-relaxed text-zinc-300 sm:text-base">
+                  Curated libraries for e-commerce products, food photography, cinematic portraits,
+                  brand packaging, and 3D art—built for Nano Banana, ChatGPT, Gemini, Midjourney,
+                  and Flux.
+                </p>
 
-                                <Reveal from="up" duration={0.6} delay={0.12}>
-                                    <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                                        Run autonomous agent, role, and system models right inside the page with no setup. Open a prototype above, change one input, and watch the model respond.
-                                    </p>
-                                </Reveal>
+                <form
+                  onSubmit={handleHeroSearch}
+                  role="search"
+                  className="flex max-w-lg flex-col gap-2.5 sm:flex-row"
+                >
+                  <div className="relative flex-1">
+                    <label className="sr-only" htmlFor="hero-prompt-search">
+                      Search AI photo prompts
+                    </label>
+                    <Search
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="hero-prompt-search"
+                      type="search"
+                      value={heroQuery}
+                      onChange={(e) => setHeroQuery(e.target.value)}
+                      placeholder="Try skincare, ramen, 35mm, packaging…"
+                      className="min-h-[48px] w-full rounded-full border border-zinc-700 bg-zinc-950 pl-10 pr-4 text-base text-white placeholder:text-zinc-500 focus:border-[#d8ff38] focus:outline-none sm:text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#d8ff38] px-6 text-xs font-bold uppercase tracking-wider text-black transition-[background-color,transform] duration-150 hover:bg-[#e5ff6e] active:scale-[0.96] cursor-pointer"
+                  >
+                    <span>Explore Catalog</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </form>
 
-                                <Reveal from="up" duration={0.55} delay={0.18}>
-                                    <div className="mt-6 flex flex-wrap items-center gap-3">
-                                        <button
-                                            type="button"
-                                            onClick={() => window.location.assign('/catalog')}
-                                            className="inline-flex min-h-11 items-center gap-3 rounded-[30px] bg-gradient-to-r from-[#5EEAD4] via-[#2DD4BF] to-[#38BDF8] px-4 py-2.5 text-xs font-bold text-[#0B131E] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B131E] motion-reduce:transform-none cursor-pointer"
-                                        >
-                                            <span>Explore Prompt Catalog</span>
-                                            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0B131E] text-[10px] text-[#5EEAD4]">
-                                                ↗
-                                            </span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={navigateUseCases}
-                                            className="inline-flex min-h-11 items-center gap-2 rounded-[30px] border border-[#38BDF8]/35 bg-[#0EA5E9]/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#38BDF8]/60 hover:bg-[#0EA5E9]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                                        >
-                                            <span>Explore Case Studies</span>
-                                            <ArrowRight className="h-3.5 w-3.5 text-[#38BDF8]" />
-                                        </button>
-                                    </div>
-                                </Reveal>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs text-zinc-400">
+                  <span className="flex items-baseline gap-1.5">
+                    <strong className="font-mono text-lg text-[#d8ff38] tabular-nums">
+                      {categories.length || 6}
+                    </strong>
+                    <span>curated libraries</span>
+                  </span>
+                  <span className="flex items-baseline gap-1.5">
+                    <strong className="font-mono text-lg text-white tabular-nums">
+                      {prompts.length || 24}
+                    </strong>
+                    <span>ready-to-copy prompts</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={scrollToCategories}
+                    className="inline-flex items-center gap-1 font-semibold text-zinc-200 hover:text-[#d8ff38] cursor-pointer"
+                  >
+                    <span>Browse categories</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
 
-                                <Reveal from="up" duration={0.55} delay={0.24}>
-                                    <dl className="mt-7 flex max-w-xl flex-wrap items-center gap-x-7 gap-y-2 border-t border-white/15 pt-4 text-xs text-slate-300">
-                                        <div className="flex items-baseline gap-2">
-                                            <dt className="sr-only">Inbuilt prototypes</dt>
-                                            <dd className="text-lg font-bold tabular-nums text-[#5EEAD4]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>5</dd>
-                                            <span>inbuilt prototypes</span>
-                                        </div>
-                                        <div className="flex items-baseline gap-2">
-                                            <dt className="sr-only">Agent lab topics</dt>
-                                            <dd className="text-lg font-bold tabular-nums text-[#38BDF8]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{agentLabTopics.length}</dd>
-                                            <span>agent lab topics</span>
-                                        </div>
-                                        <div className="flex items-baseline gap-2">
-                                            <dt className="sr-only">Applied agent roles</dt>
-                                            <dd className="text-lg font-bold tabular-nums text-[#A78BFA]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{agenticRoleDefinitions.length}</dd>
-                                            <span>agent roles</span>
-                                        </div>
-                                    </dl>
-                                </Reveal>
-                            </div>
-
-                            {/* ------------------------------------------------------ quiet preview panel */}
-                            <Reveal from="left" duration={0.65} delay={0.14}>
-                                <div
-                                    className="relative"
-                                    role="region"
-                                    aria-roledescription="carousel"
-                                    aria-label="GPTX.VIP product surfaces"
-                                    tabIndex={0}
-                                    onKeyDown={(event) => {
-                                        if (event.key === 'ArrowRight') moveSlide(1);
-                                        if (event.key === 'ArrowLeft') moveSlide(-1);
-                                    }}
-                                    onFocus={() => setIsCarouselFocused(true)}
-                                    onBlur={(event) => {
-                                        if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) {
-                                            setIsCarouselFocused(false);
-                                        }
-                                    }}
-                                    onMouseEnter={() => setIsCarouselHovered(true)}
-                                    onMouseLeave={() => setIsCarouselHovered(false)}
-                                >
-                                    <div className="rounded-xl border border-[#2DD4BF]/25 bg-[#0F172A]/85 p-4 backdrop-blur-md sm:p-5">
-                                        <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs text-slate-300">
-                                            <span className="flex items-center gap-2 font-semibold">
-                                                <Bot className="h-3.5 w-3.5 text-[#5EEAD4]" /> {slide.eyebrow}
-                                            </span>
-                                            <span className="font-mono text-[10px] text-slate-400">
-                                                {slideIndex + 1} / {slides.length}
-                                            </span>
-                                        </div>
-
-                                        <AnimatePresence mode="wait" initial={false}>
-                                            <motion.div
-                                                key={slideIndex}
-                                                className="mt-4 min-h-[215px]"
-                                                aria-live={isCarouselPaused || isCarouselInteracting ? 'polite' : 'off'}
-                                                initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }}
-                                                transition={{ duration: reducedMotion ? 0.01 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-                                            >
-                                                {slideTopic ? (
-                                                    <AgentTopicPreview topic={slideTopic} tone="dark" compact accent="soc" />
-                                                ) : (
-                                                    <div className="flex h-full flex-col justify-between gap-4">
-                                                        <div>
-                                                            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#2DD4BF]/15 text-[#5EEAD4]">
-                                                                <FlaskConical className="h-4 w-4" />
-                                                            </div>
-                                                            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#38BDF8]">
-                                                                {slide.label}
-                                                            </p>
-                                                            <h2
-                                                                className="mt-1.5 text-xl font-medium leading-snug tracking-[-0.03em] text-white"
-                                                                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                                                            >
-                                                                {slide.title}
-                                                            </h2>
-                                                            <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                                                                {slide.body}
-                                                            </p>
-                                                        </div>
-
-                                                        <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                                                            <span className="flex items-center gap-2 text-slate-300">
-                                                                <span className={`h-1.5 w-1.5 rounded-full ${slideTone.solid}`} />
-                                                                {slide.detail}
-                                                            </span>
-                                                            <button
-                                                                type="button"
-                                                                onClick={slideIndex === 0 ? scrollToAgentRoles : navigateUseCases}
-                                                                className="inline-flex min-h-9 items-center gap-1 font-semibold text-[#5EEAD4] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-                                                            >
-                                                                Open <ArrowRight className="h-3 w-3" />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </motion.div>
-                                        </AnimatePresence>
-
-                                        <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
-                                            <div className="flex items-center gap-1" aria-label={`Slide ${slideIndex + 1} of ${slides.length}`}>
-                                                {slides.map((item, index) => (
-                                                    <button
-                                                        key={item.eyebrow}
-                                                        type="button"
-                                                        onClick={() => setSlideIndex(index)}
-                                                        className="flex h-7 w-7 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-                                                        aria-label={`Show slide ${index + 1}`}
-                                                        aria-current={index === slideIndex ? 'true' : undefined}
-                                                    >
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className={`h-1.5 rounded-full transition-all duration-300 ${index === slideIndex ? 'w-5 bg-[#2DD4BF]' : 'w-1.5 bg-white/30 hover:bg-white/50'}`}
-                                                        />
-                                                    </button>
-                                                ))}
-                                            </div>
-                                            <div className="flex gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setIsCarouselPaused((paused) => !paused)}
-                                                    className="flex h-7 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 text-[11px] font-medium text-white/80 transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-                                                    aria-label={isCarouselPaused ? 'Resume automatic slides' : 'Pause automatic slides'}
-                                                    aria-pressed={isCarouselPaused}
-                                                >
-                                                    {isCarouselPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-                                                    <span>{isCarouselPaused ? 'Play' : 'Pause'}</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => moveSlide(-1)}
-                                                    className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-                                                    aria-label="Previous slide"
-                                                >
-                                                    <ChevronLeft className="h-3.5 w-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => moveSlide(1)}
-                                                    className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-                                                    aria-label="Next slide"
-                                                >
-                                                    <ChevronRight className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </Reveal>
+              {/* Right: 2x2 Visual Showcase Mosaic */}
+              <div className="grid grid-cols-2 gap-3.5">
+                {heroMosaicItems.length > 0
+                  ? heroMosaicItems.map((item, idx) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActivePromptModal(item)}
+                        className={`group relative overflow-hidden rounded-2xl bg-zinc-900 text-left outline-1 outline-white/10 -outline-offset-1 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-2xl active:scale-[0.98] cursor-pointer ${
+                          idx % 2 === 1 ? 'sm:translate-y-4' : ''
+                        }`}
+                      >
+                        <img
+                          src={item.previewImageUrl!}
+                          alt={item.previewImageAlt || item.title}
+                          className="aspect-[4/5] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-10">
+                          <span className="inline-block rounded-full bg-[#d8ff38] px-2 py-0.5 text-[10px] font-bold text-black">
+                            {item.categoryName?.split('&')[0]?.trim() || 'Featured'}
+                          </span>
+                          <p className="mt-1.5 line-clamp-1 text-xs font-semibold text-white">
+                            {item.title}
+                          </p>
                         </div>
+                      </button>
+                    ))
+                  : Array.from({ length: 4 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={`aspect-[4/5] animate-pulse rounded-2xl bg-zinc-900/90 outline-1 outline-white/10 ${
+                          idx % 2 === 1 ? 'sm:translate-y-4' : ''
+                        }`}
+                      />
+                    ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* -------------------------------------------------- 2. Browse by Category */}
+        <section id="categories" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
+                01 / Curated Libraries
+              </p>
+              <h2
+                className="mt-1.5 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Browse by visual category
+              </h2>
+            </div>
+            <a
+              href="/catalog"
+              className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-black/15 bg-white px-4 text-xs font-bold text-slate-900 hover:bg-slate-50 active:scale-[0.96] transition-[background-color,transform] duration-150"
+            >
+              <span>View all libraries</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          {loading ? (
+            <div className="mt-8 flex items-center justify-center py-14 text-sm text-slate-500">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Loading categories…
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((cat) => (
+                <a
+                  key={cat.id}
+                  href={`/catalog/${encodeURIComponent(cat.slug)}`}
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-black/10 bg-white p-4 shadow-xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-black/25 hover:shadow-lg"
+                >
+                  {cat.coverImageUrl && (
+                    <div className="overflow-hidden rounded-2xl outline-1 outline-black/10 -outline-offset-1">
+                      <img
+                        src={cat.coverImageUrl}
+                        alt={cat.coverImageAlt || cat.name}
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
                     </div>
-                </section>
-
-                {/* ------------------------------------------------------ intent blocks (Vireon SOC Teal + Sky Blue + Obsidian card system) */}
-                <section className="border-b border-slate-200 bg-white" aria-labelledby="intent-heading">
-                    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
-                        <Reveal>
-                            <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-                                <div className="max-w-xl">
-                                    <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#0D9488]">
-                                        01 / CHOOSE A STARTING POINT
-                                    </span>
-                                    <h2
-                                        id="intent-heading"
-                                        className="bg-clip-text text-3xl font-medium leading-[0.98] tracking-[-0.055em] text-transparent sm:text-4xl"
-                                        style={{
-                                            fontFamily: "'Space Grotesk', sans-serif",
-                                            backgroundImage: 'linear-gradient(100deg, #0D9488, #0284C7)',
-                                        }}
-                                    >
-                                        What would you like to explore?
-                                    </h2>
-                                </div>
-                                <p className="max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
-                                    Compare the format and outcome before opening an autonomous role, agent lab, research article, or sandbox.
-                                </p>
-                            </div>
-                        </Reveal>
-
-                        <RevealGroup className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-4" stagger={0.07}>
-                            {intentBlocks.map((block, index) => {
-                                const action = actions[block.handlerIndex];
-                                const Icon = block.icon;
-                                const isTealCard = index === 0;
-                                const isDark = index === 2;
-                                const isLightAlt = index === 1;
-                                const cardSurfaceStyle = isTealCard
-                                    ? {
-                                          background:
-                                              'radial-gradient(circle at 80% 20%, rgba(56,189,248,0.45), transparent 52%), linear-gradient(135deg, #0B4F6C, #0D9488)',
-                                      }
-                                    : isDark
-                                    ? {
-                                          background:
-                                              'radial-gradient(circle at 80% 110%, rgba(45,212,191,0.28), transparent 44%), linear-gradient(145deg, #070d17, #0B131E)',
-                                      }
-                                    : undefined;
-                                const onDarkCard = isTealCard || isDark;
-                                return (
-                                    <RevealItem key={block.title} index={index} className="h-full">
-                                        <button
-                                            type="button"
-                                            onClick={action}
-                                            style={cardSurfaceStyle}
-                                            className={`group flex h-full w-full flex-col rounded-xl p-5 text-left transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 motion-reduce:transform-none cursor-pointer ${
-                                                onDarkCard
-                                                    ? 'border border-transparent text-white shadow-lg'
-                                                    : isLightAlt
-                                                    ? 'border border-slate-200 bg-[#F8FAFC] text-[#0F172A] hover:border-[#0284C7]'
-                                                    : 'border border-slate-200 bg-white text-[#0F172A] hover:border-[#0D9488]'
-                                            }`}
-                                        >
-                                            <div className="flex items-center justify-between gap-2">
-                                                <div
-                                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none ${
-                                                        onDarkCard
-                                                            ? 'bg-gradient-to-br from-[#5EEAD4] to-[#38BDF8] text-[#0B131E]'
-                                                            : isLightAlt
-                                                                ? 'bg-[#E0F2FE] text-[#0369A1]'
-                                                                : 'bg-[#CCFBF1] text-[#0F766E]'
-                                                    }`}
-                                                >
-                                                    <Icon className="h-4 w-4" />
-                                                </div>
-                                                <span
-                                                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                                                        onDarkCard
-                                                            ? 'bg-white/15 text-white/90'
-                                                            : 'bg-white text-slate-600 border border-slate-200'
-                                                    }`}
-                                                >
-                                                    0{index + 1}
-                                                </span>
-                                            </div>
-                                            <p className={`mt-3 text-[10px] font-bold uppercase tracking-[0.12em] ${onDarkCard ? 'text-white/75' : 'text-slate-500'}`}>
-                                                {block.audience}
-                                            </p>
-                                            <h3
-                                                className={`mt-1 text-lg font-medium leading-snug tracking-[-0.03em] ${onDarkCard ? 'text-white' : 'text-[#0F172A] group-hover:text-[#0D9488] transition-colors'}`}
-                                                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                                            >
-                                                {block.title}
-                                            </h3>
-                                            <p className={`mt-1.5 text-xs leading-relaxed ${onDarkCard ? 'text-white/85' : 'text-slate-600'}`}>
-                                                {block.body}
-                                            </p>
-                                            <dl className={`mt-3.5 grid gap-1.5 border-t pt-3 text-xs ${onDarkCard ? 'border-white/15' : 'border-slate-200'}`}>
-                                                <div>
-                                                    <dt className={`font-bold ${onDarkCard ? 'text-[#5EEAD4]' : 'text-[#0D9488]'}`}>What you get</dt>
-                                                    <dd className={onDarkCard ? 'text-white/80' : 'text-slate-600'}>{block.result}</dd>
-                                                </div>
-                                                <div>
-                                                    <dt className={`font-bold ${onDarkCard ? 'text-white' : 'text-[#0F172A]'}`}>How it works</dt>
-                                                    <dd className={onDarkCard ? 'text-white/75' : 'text-slate-500'}>{block.effort}</dd>
-                                                </div>
-                                            </dl>
-                                            <span
-                                                className={`mt-auto inline-flex items-center justify-between gap-2 pt-4 text-xs font-bold ${
-                                                    onDarkCard ? 'text-white' : 'text-[#0F172A] group-hover:text-[#0D9488]'
-                                                }`}
-                                            >
-                                                <span>{block.action}</span>
-                                                <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-r from-[#5EEAD4] to-[#38BDF8] text-[#0B131E] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">
-                                                    <ArrowRight className="h-3.5 w-3.5" />
-                                                </span>
-                                            </span>
-                                        </button>
-                                    </RevealItem>
-                                );
-                            })}
-                        </RevealGroup>
+                  )}
+                  <div className="mt-4 flex flex-1 flex-col">
+                    <span
+                      className="inline-block w-fit rounded-full px-2.5 py-0.5 text-[10px] font-bold text-black"
+                      style={{ backgroundColor: cat.accentColor || '#d8ff38' }}
+                    >
+                      {cat.badgeText}
+                    </span>
+                    <h3 className="mt-2.5 text-lg font-bold tracking-[-0.02em] text-slate-950 group-hover:text-[#0F766E] transition-colors">
+                      {cat.name}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                      {cat.description}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between border-t border-black/5 pt-3.5 mt-4 text-xs font-semibold text-slate-700">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Layers className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        {cat.promptCount ?? 0} prompts
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-bold text-slate-950 group-hover:text-[#0F766E]">
+                        Open library
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
                     </div>
-                </section>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
 
-                <AgenticRoleUseCases accent="soc" onOpenRole={(roleId) => window.location.assign(getAgenticRoleHref(roleId))} />
+        {/* -------------------------------------------------- 3. Live Copyable Prompt Showcase */}
+        <section className="border-y border-black/10 bg-white py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
+                  02 / One-Click Copy
+                </p>
+                <h2
+                  className="mt-1.5 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl"
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                >
+                  Featured &amp; popular prompts
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {MODEL_FILTERS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setModelFilter(m)}
+                    className={`min-h-[36px] rounded-full px-3.5 text-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                      modelFilter === m
+                        ? 'bg-[#09090b] text-[#d8ff38]'
+                        : 'border border-black/10 bg-[#f8f9f7] text-slate-700 hover:bg-slate-200/70'
+                    }`}
+                  >
+                    {m === 'all' ? 'All Models' : m}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                <AgenticArticlePreview
-                    accent="soc"
-                    onOpenArticle={(roleId) => window.location.assign(getAgenticRoleHref(roleId) + '?mode=read')}
-                />
+            {categories.length > 0 && (
+              <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('all')}
+                  className={`shrink-0 min-h-[34px] rounded-full px-3.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                    categoryFilter === 'all'
+                      ? 'bg-[#d8ff38] text-black font-bold'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  All Categories
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.slug)}
+                    className={`shrink-0 min-h-[34px] rounded-full px-3.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                      categoryFilter === cat.slug
+                        ? 'bg-[#d8ff38] text-black font-bold'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {cat.badgeText || cat.name}
+                  </button>
+                ))}
+              </div>
+            )}
 
-                {/* ----------------------------------------------------------- proof */}
-                <QuotePanel
-                    accent="soc"
-                    eyebrow="Interactive systems · built in the open"
-                    headline={<>Stop reading about it.<br /><span className="text-slate-400">Run the thing.</span></>}
-                    body="Every lesson here runs in your browser. Change an input, watch the model disagree with you, and keep the assumptions sitting next to the result."
-                    highlights={['No signup', 'Production-grade logic', 'Source-linked']}
-                    primaryAction={{ label: 'Browse Prompt Catalog', onSelect: () => window.location.assign('/catalog') }}
-                    secondaryAction={{ label: 'Book a 30-min walkthrough', onSelect: () => (onNavigateContact ? onNavigateContact() : window.location.assign('/contact')) }}
-                    quote="I had bookmarked a hundred articles on agent architecture and understood almost none of them. Three lessons in here and I could finally explain the loop to my own team without notes."
-                    attribution="Anonymous"
-                    attributionDetail="Beta reader"
-                />
+            {filteredPrompts.length === 0 ? (
+              <div className="mt-8 rounded-3xl border border-dashed border-black/15 bg-[#f8f9f7] p-12 text-center text-sm text-slate-500">
+                No prompts match that filter. Try clearing the search or selecting another model.
+              </div>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filteredPrompts.map((prompt) => (
+                  <article
+                    key={prompt.id}
+                    className="flex flex-col rounded-3xl border border-black/10 bg-[#f8f9f7] p-4 shadow-xs transition-[box-shadow,border-color] duration-200 hover:border-black/20 hover:shadow-md"
+                  >
+                    {prompt.previewImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setActivePromptModal(prompt)}
+                        className="mb-3.5 block overflow-hidden rounded-2xl outline-1 outline-black/10 -outline-offset-1 cursor-pointer"
+                      >
+                        <img
+                          src={prompt.previewImageUrl}
+                          alt={prompt.previewImageAlt || prompt.title}
+                          className="aspect-[4/5] w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                          loading="lazy"
+                        />
+                      </button>
+                    )}
 
-                {/* ------------------------------------------------------- Contact Section (Vireon SOC Obsidian + Teal/Sky gradient) */}
-                <section className="bg-white py-10 sm:py-12" aria-labelledby="contact-heading">
-                    <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                        <div
-                            className="relative overflow-hidden rounded-2xl p-6 text-white sm:p-10"
-                            style={{
-                                background:
-                                    'radial-gradient(ellipse at 78% 22%, rgba(45, 212, 191, 0.24) 0, transparent 46%), radial-gradient(ellipse at 60% 78%, rgba(14, 165, 233, 0.32) 0, transparent 50%), linear-gradient(125deg, #070d17 5%, #0B131E 48%, #0c2d48 100%)',
-                            }}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <a
+                        href={`/catalog/${encodeURIComponent(prompt.categorySlug || '')}`}
+                        className="font-mono font-bold uppercase tracking-wide text-[#0F766E] hover:underline"
+                      >
+                        {prompt.categoryName}
+                      </a>
+                      <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 border border-black/5">
+                        {prompt.aspectRatio} · {prompt.copyCount} copies
+                      </span>
+                    </div>
+
+                    <h3
+                      onClick={() => setActivePromptModal(prompt)}
+                      className="mt-2 text-base font-bold text-slate-950 hover:text-[#0F766E] cursor-pointer"
+                    >
+                      {prompt.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                      {prompt.summary}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {prompt.modelTags.slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1 rounded-full border border-black/8 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700"
                         >
-                            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
-                                <Reveal className="space-y-5 lg:col-span-6">
-                                    <div className="inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/35 bg-[#2DD4BF]/15 px-3.5 py-1.5 text-xs font-bold text-[#5EEAD4]">
-                                        <span>✳</span>
-                                        Custom AI Agents &amp; Interactive Workspaces
-                                    </div>
-                                    <h2
-                                        id="contact-heading"
-                                        className="text-3xl font-normal leading-[1.05] tracking-[-0.05em] text-white sm:text-4xl"
-                                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                                    >
-                                        Get in touch about your <span className="text-[#5EEAD4] underline decoration-[#2DD4BF] decoration-[3px] underline-offset-4">agent workflow.</span>
-                                    </h2>
-                                    <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-                                        Questions about an agent system, interactive sandbox, or custom adaptation? Send a message directly to the owner's inbox.
-                                    </p>
-
-                                    <div className="space-y-3 pt-1">
-                                        <div className="flex items-start gap-3">
-                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5EEAD4] to-[#38BDF8] text-[#0B131E]">
-                                                <Sparkles className="h-4 w-4" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                                                    In-Browser Prototypes Ready to Test
-                                                </h3>
-                                                <p className="mt-0.5 text-xs text-slate-300">
-                                                    Try any role, sandbox, or lab live before requesting a tailored build.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-start gap-3">
-                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5EEAD4] to-[#38BDF8] text-[#0B131E]">
-                                                <Clock className="h-4 w-4" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                                                    Direct Reply from hello@gptx.vip
-                                                </h3>
-                                                <p className="mt-0.5 text-xs text-slate-300">
-                                                    No intermediary intake queue — your note reaches the builder directly.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-start gap-3">
-                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5EEAD4] to-[#38BDF8] text-[#0B131E]">
-                                                <ShieldCheck className="h-4 w-4" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                                                    Full Case Walkthroughs Available
-                                                </h3>
-                                                <p className="mt-0.5 text-xs text-slate-300">
-                                                    Switch to the{' '}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => (onNavigateContact ? onNavigateContact() : window.location.assign('/contact'))}
-                                                        className="font-bold text-[#5EEAD4] underline underline-offset-4 hover:text-white cursor-pointer"
-                                                    >
-                                                        full contact page
-                                                    </button>{' '}
-                                                    or email <a href="mailto:hello@gptx.vip" className="font-mono text-[#5EEAD4] underline underline-offset-4 hover:text-white">hello@gptx.vip</a>.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </Reveal>
-
-                                <Reveal className="rounded-2xl bg-white p-5 text-[#0F172A] shadow-xl sm:p-7 lg:col-span-6" from="up" distance={20} duration={0.65}>
-                                    <ContactForm
-                                        variant="full"
-                                        tone="light"
-                                        accent="soc"
-                                        title="Send a Message"
-                                        description="Share what you're exploring or email hello@gptx.vip directly."
-                                        subject="Contact from GPTX.VIP Landing Page"
-                                    />
-                                </Reveal>
-                            </div>
-                        </div>
+                          <Tag className="h-2.5 w-2.5 text-[#0F766E]" aria-hidden="true" />
+                          {tag}
+                        </span>
+                      ))}
                     </div>
-                </section>
-            </main>
 
-            <Footer
-                accent="soc"
-                onNavigateFinhub={onNavigateFinhub}
-                onNavigateCodeConcepts={onNavigateCodeConcepts}
-                onNavigateDevLush={navigateAgents}
-                onNavigateAgentWorkspace={onNavigateAgentWorkspace}
-                onNavigateProjectSurfaces={() => window.location.assign('/agents/templates')}
-                onNavigateBlogs={onNavigateBlogs}
-                onNavigateUseCases={navigateUseCases}
-            />
+                    <div className="mt-auto flex items-center gap-2 border-t border-black/8 pt-3.5 mt-4">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyPrompt(prompt)}
+                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#09090b] px-4 text-xs font-bold text-[#d8ff38] transition-[background-color,transform] duration-150 hover:bg-zinc-800 active:scale-[0.96] cursor-pointer"
+                      >
+                        {copiedId === prompt.id ? (
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>{copiedId === prompt.id ? 'Copied!' : 'Copy Prompt'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActivePromptModal(prompt)}
+                        className="min-h-[40px] rounded-xl border border-black/15 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer"
+                      >
+                        Details
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-10 text-center">
+              <a
+                href="/catalog"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#09090b] px-7 text-xs font-bold uppercase tracking-wider text-[#d8ff38] transition-[background-color,transform] duration-150 hover:bg-zinc-800 active:scale-[0.96]"
+              >
+                <span>Open Full Prompt Catalog</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* -------------------------------------------------- 4. How It Works + Companion Tools */}
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7 space-y-5">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
+                03 / How It Works
+              </p>
+              <h2
+                className="text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                From phone snap to studio campaign in three steps.
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-3 pt-2">
+                {[
+                  {
+                    step: '01',
+                    title: 'Pick a library',
+                    body: 'Choose e-commerce, food, portrait, packaging, headshot, or 3D art.',
+                  },
+                  {
+                    step: '02',
+                    title: 'Copy in one click',
+                    body: 'Grab the full prompt plus negative guardrails and aspect-ratio tips.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Paste with photo',
+                    body: 'Attach your reference shot in Nano Banana, ChatGPT, or Gemini and run.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className="rounded-2xl border border-black/10 bg-white p-5 shadow-xs"
+                  >
+                    <span className="font-mono text-xs font-bold text-[#0F766E]">
+                      {item.step}
+                    </span>
+                    <h3 className="mt-2 text-sm font-bold text-slate-950">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      {item.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 grid gap-4">
+              <a
+                href="https://remove.gptx.vip"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-3xl bg-[#09090b] p-6 text-white shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#d8ff38] text-black">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 text-zinc-400 group-hover:text-[#d8ff38]" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-lg font-bold">Remove AI Watermarks</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                  Clean visible Gemini marks and AI metadata directly in your browser at
+                  remove.gptx.vip before publishing store or campaign visuals.
+                </p>
+              </a>
+
+              <a
+                href="/blog"
+                className="group rounded-3xl border border-black/10 bg-white p-6 shadow-xs transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-black/25"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#CCFBF1] text-[#0F766E]">
+                    <BookOpen className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-slate-950" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-slate-950">
+                  Prompt Engineering Journal
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  Lighting breakdowns, identity-lock formulas, and e-commerce workflow guides.
+                </p>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* -------------------------------------------------- 5. FAQ + Custom Pack Request */}
+        <section className="border-t border-black/10 bg-white py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6 space-y-4">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
+                04 / FAQ
+              </p>
+              <h2
+                className="text-3xl font-bold tracking-[-0.03em] text-slate-950"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Common questions
+              </h2>
+              <div className="space-y-2.5 pt-2">
+                {FAQS.map((faq) => (
+                  <details
+                    key={faq.q}
+                    className="group rounded-2xl border border-black/10 bg-[#f8f9f7] px-5 py-4"
+                  >
+                    <summary className="cursor-pointer list-none text-sm font-bold text-slate-950 flex items-center justify-between gap-4">
+                      <span>{faq.q}</span>
+                      <span className="text-lg font-normal text-slate-400 group-open:rotate-45 transition-transform">
+                        +
+                      </span>
+                    </summary>
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
+                      {faq.a}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 rounded-3xl bg-[#09090b] p-6 text-white sm:p-8 shadow-xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#d8ff38]/30 bg-[#d8ff38]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#d8ff38]">
+                Custom Prompt Packs
+              </span>
+              <h2
+                className="mt-3 text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Need prompts for a specific product or niche?
+              </h2>
+              <p className="mt-2 mb-5 text-xs leading-relaxed text-zinc-300">
+                Tell us what you shoot—apparel, jewelry, food delivery, real estate, or ads—and
+                we will build a tailored library or add it to the catalog.
+              </p>
+              <ContactForm
+                variant="compact"
+                tone="dark"
+                accent="warm"
+                subject="Custom Prompt Pack Request"
+                submitLabel="Request Prompt Pack"
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {activePromptModal && (
+        <div
+          role="dialog"
+          aria-label={activePromptModal.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActivePromptModal(null);
+          }}
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-800 bg-[#09090b] p-6 text-zinc-100 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#d8ff38]">
+                  {activePromptModal.categoryName} · {activePromptModal.aspectRatio}
+                </div>
+                <h2 className="mt-1 text-2xl font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  {activePromptModal.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActivePromptModal(null)}
+                aria-label="Close prompt details"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {activePromptModal.previewImageUrl && (
+              <img
+                src={activePromptModal.previewImageUrl}
+                alt={activePromptModal.previewImageAlt || activePromptModal.title}
+                className="max-h-80 w-full rounded-2xl object-cover outline-1 outline-white/10 -outline-offset-1"
+              />
+            )}
+
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                Full Prompt
+              </div>
+              <pre className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100 whitespace-pre-wrap">
+                {activePromptModal.promptText}
+              </pre>
+            </div>
+
+            {activePromptModal.negativePrompt && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  Negative Prompt / Avoid
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-xs text-rose-300">
+                  {activePromptModal.negativePrompt}
+                </div>
+              </div>
+            )}
+
+            {activePromptModal.usageNotes && (
+              <div className="rounded-2xl border border-[#d8ff38]/30 bg-[#d8ff38]/10 p-3.5 text-xs text-zinc-200">
+                <strong className="text-[#d8ff38]">Tip: </strong>
+                {activePromptModal.usageNotes}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex flex-wrap gap-1.5">
+                {activePromptModal.modelTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs text-zinc-200"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleCopyPrompt(activePromptModal)}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#d8ff38] px-5 text-xs font-bold text-black hover:bg-[#e5ff6e] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy Prompt</span>
+              </button>
+            </div>
+          </div>
         </div>
-    );
+      )}
+
+      <Footer accent="warm" />
+      <GdprConsentBanner onOpenLegalPage={(p) => window.location.assign(`/${p}`)} />
+    </div>
+  );
 };
 
 export default RootHomePage;

@@ -46,7 +46,10 @@ export const PromptCatalogApp: React.FC = () => {
   const [activePromptModal, setActivePromptModal] =
     useState<PromptCatalogItemDto | null>(null);
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('q') || '';
+  });
   const [modelFilter, setModelFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -170,11 +173,9 @@ export const PromptCatalogApp: React.FC = () => {
       <Toaster position="top-center" />
       <Navbar
         variant="default"
-        showPrototypesSubnav={false}
         showAreaBadge={true}
         onSearch={(q) => setSearch(q)}
         searchPlaceholder="Search prompts…"
-        onBookDemo={() => window.location.assign('/contact')}
       />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 space-y-10">
@@ -281,7 +282,8 @@ export const PromptCatalogApp: React.FC = () => {
                     <img
                       src={cat.coverImageUrl}
                       alt={cat.coverImageAlt || cat.name}
-                      className="mb-4 h-32 w-full rounded-2xl object-cover"
+                      className="mb-4 aspect-[4/3] w-full rounded-2xl object-cover outline-1 outline-black/10 -outline-offset-1"
+                      loading="lazy"
                     />
                   )}
                   <div className="space-y-2">
@@ -310,13 +312,47 @@ export const PromptCatalogApp: React.FC = () => {
 
         {/* Prompts Grid */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-bold text-slate-950">
               {activeCategory
                 ? `${activeCategory.name} Prompts (${visiblePrompts.length})`
                 : `Featured & Popular Prompts (${visiblePrompts.length})`}
             </h2>
           </div>
+
+          {/* Quick Category Filter Chips */}
+          {categories.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              <button
+                type="button"
+                onClick={() => navigateCatalog(null)}
+                className={`shrink-0 min-h-[36px] rounded-full px-3.5 text-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                  !activeCategory
+                    ? 'bg-[#09090b] text-[#d8ff38]'
+                    : 'border border-black/10 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                All Libraries
+              </button>
+              {categories.map((cat) => {
+                const isSelected = activeCategory?.id === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => navigateCatalog(cat.slug)}
+                    className={`shrink-0 min-h-[36px] rounded-full px-3.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#09090b] text-[#d8ff38] font-bold'
+                        : 'border border-black/10 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {cat.badgeText || cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {loading ? (
             <div className="flex items-center justify-center py-20 text-sm text-slate-500">
@@ -339,7 +375,8 @@ export const PromptCatalogApp: React.FC = () => {
                       <img
                         src={prompt.previewImageUrl}
                         alt={prompt.previewImageAlt || prompt.title}
-                        className="h-44 w-full rounded-2xl object-cover"
+                        className="aspect-[4/5] w-full rounded-2xl object-cover outline-1 outline-black/10 -outline-offset-1 cursor-pointer"
+                        onClick={() => setActivePromptModal(prompt)}
                         loading="lazy"
                       />
                     )}
@@ -392,7 +429,7 @@ export const PromptCatalogApp: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleCopyPrompt(prompt)}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#09090b] px-4 text-xs font-bold text-[#d8ff38] hover:bg-zinc-800 cursor-pointer"
+                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#09090b] px-4 text-xs font-bold text-[#d8ff38] hover:bg-zinc-800 active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer"
                     >
                       {copiedId === prompt.id ? (
                         <Check className="h-3.5 w-3.5" />

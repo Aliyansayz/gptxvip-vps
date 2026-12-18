@@ -181,9 +181,9 @@ export const DEFAULT_SEO_SUITE_SETTINGS: GptxSeoSuiteSettings = {
   enabled: true,
   siteName: 'GPTX.VIP',
   titleSeparator: '—',
-  homeTitle: 'GPTX.VIP — Interactive AI Agent Workspaces & Live Code Sandboxes',
+  homeTitle: 'GPTX.VIP — Curated AI Photo Editing & Visual Prompt Catalog',
   homeDescription:
-    'GPTX.VIP — See how agent systems and code actually work in live zero-setup in-browser workspaces. Explore interactive Agent Labs, quantitative logic, and enterprise sandboxes.',
+    'Browse studio-grade AI photo editing prompts for e-commerce products, food photography, cinematic portraits, brand packaging, and creative visuals. One-click copy for Nano Banana, ChatGPT, Gemini, Midjourney, and Flux.',
   articlesTitleTemplate: '%title% %sep% %sitename%',
   defaultOgImageUrl: '/images/og-preview.png',
   twitterHandle: '',

@@ -224,35 +224,33 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="blvd-footer-bottom">
                 <div>
                     <p className="blvd-footer-blurb">
-                        {caption || 'We work with our strategists, designers, and engineers to deliver high-impact AI agents, interactive systems, and enterprise digital products with passion.'}
+                        {caption || 'Curated, identity-locked AI photo editing and commercial visual prompts ready to paste into Nano Banana, ChatGPT, Gemini, Midjourney, and Flux.'}
                     </p>
-                    <p className="blvd-footer-blurb">© {new Date().getFullYear()} GPTX.VIP Creative Studio. All rights reserved.</p>
+                    <p className="blvd-footer-blurb">© {new Date().getFullYear()} GPTX.VIP Prompt Catalog. All rights reserved.</p>
                 </div>
 
                 <div className="blvd-footer-links">
                     <div>
-                        <h4>Navigate</h4>
+                        <h4>Catalog</h4>
                         <a href="/">Home</a>
-                        <button type="button" onClick={onNavigateUseCases}>Use Cases</button>
-                        <button type="button" onClick={onNavigateGuide}>Guide</button>
-                        <button type="button" onClick={onNavigateAgentWorkspace}>Workspace</button>
-                        <a href="/blog">Blog</a>
-                        <a href="/contact">Contact</a>
+                        <a href="/catalog">All Prompts</a>
+                        <a href="/catalog/ecommerce-product-photography">E-Commerce Prompts</a>
+                        <a href="/catalog/food-culinary-photography">Food Photography</a>
+                        <a href="/catalog/cinematic-portraits">Portrait Prompts</a>
                     </div>
                     <div>
-                        <h4>Resources</h4>
-                        <a href="mailto:hello@gptx.vip">Email ↗</a>
-                        <a href="/catalog">Prompt Catalog ↗</a>
-                        <a href="/resources/usecases">Case Studies ↗</a>
-                        <a href="/guide">Field Guides ↗</a>
+                        <h4>Libraries</h4>
+                        <a href="/catalog/editorial-fashion-luxury">Brand &amp; Packaging ↗</a>
+                        <a href="/catalog/studio-headshots-lighting">Studio Headshots ↗</a>
+                        <a href="/catalog/digital-art-stylized-edits">3D &amp; Creative Art ↗</a>
+                        <a href="https://remove.gptx.vip" target="_blank" rel="noopener noreferrer">Remove Watermark ↗</a>
                     </div>
                     <div>
                         <h4>Explore</h4>
-                        <a href="/ui-ux">Typography &amp; UI Cheatsheet ↗</a>
-                        <a href="/catalog">AI Prompt Libraries ↗</a>
-                        <button type="button" onClick={onNavigateUseCases}>Case Studies</button>
-                        <a href="https://remove.gptx.vip" target="_blank" rel="noopener noreferrer">Remove Watermark ↗</a>
-                        <button type="button" onClick={onNavigateBlogs}>Journal</button>
+                        <a href="/blog">Blog ↗</a>
+                        <button type="button" onClick={onNavigateGuide}>Guide</button>
+                        <a href="/contact">Request Prompts</a>
+                        <a href="mailto:hello@gptx.vip">Email ↗</a>
                     </div>
                 </div>
             </div>
