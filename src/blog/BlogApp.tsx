@@ -12,9 +12,14 @@ import {
 } from 'lucide-react';
 import { Toaster } from 'sonner';
 import type { BlogArticleDto } from '../shared/cmsContracts';
+import type {
+  HybridWidget,
+  SvgVisualComponentResource,
+} from '../shared/cmsPluginContracts';
 import { cmsApiClient } from '../services/cmsApiClient';
 import { Navbar } from '../rootHomePage/Navbar';
 import { Footer } from '../rootHomePage/Footer';
+import { GdprConsentBanner } from '../legal/GdprConsentBanner';
 import { BlogArticleReader } from './BlogArticleReader';
 import './medium-article.css';
 
@@ -54,6 +59,16 @@ export const BlogApp: React.FC = () => {
 
   const [activeArticle, setActiveArticle] = useState<BlogArticleDto | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<BlogArticleDto[]>([]);
+  const [activeSvgComponents, setActiveSvgComponents] = useState<
+    Record<string, SvgVisualComponentResource>
+  >({});
+  const [activeHybridWidgets, setActiveHybridWidgets] = useState<
+    Record<string, HybridWidget>
+  >({});
+  const [activeJsonLd, setActiveJsonLd] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
   const [loadingArticle, setLoadingArticle] = useState<boolean>(false);
   const [articleError, setArticleError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
@@ -99,6 +114,9 @@ export const BlogApp: React.FC = () => {
     if (!activeSlug) {
       setActiveArticle(null);
       setRelatedArticles([]);
+      setActiveSvgComponents({});
+      setActiveHybridWidgets({});
+      setActiveJsonLd(null);
       setArticleError(null);
       document.title = 'Blog — GPTX.VIP';
       return;
@@ -114,10 +132,16 @@ export const BlogApp: React.FC = () => {
         if (cancelled) return;
         setActiveArticle(res.article);
         setRelatedArticles(res.related);
+        setActiveSvgComponents(res.svgComponents ?? {});
+        setActiveHybridWidgets(res.hybridWidgets ?? {});
+        setActiveJsonLd(res.jsonLd ?? null);
       })
       .catch((err) => {
         if (cancelled) return;
         setActiveArticle(null);
+        setActiveSvgComponents({});
+        setActiveHybridWidgets({});
+        setActiveJsonLd(null);
         setArticleError(
           err instanceof Error ? err.message : 'Article not found.'
         );
@@ -219,6 +243,9 @@ export const BlogApp: React.FC = () => {
             <BlogArticleReader
               article={activeArticle}
               related={relatedArticles}
+              svgComponents={activeSvgComponents}
+              hybridWidgets={activeHybridWidgets}
+              jsonLd={activeJsonLd}
               onBack={() => navigateSlug(null)}
               onSelectSlug={(slug) => navigateSlug(slug)}
               onSelectTag={(tag) => {
@@ -503,6 +530,7 @@ export const BlogApp: React.FC = () => {
         accent="warm"
         onNavigateBlogs={() => navigateSlug(null)}
       />
+      <GdprConsentBanner onOpenLegalPage={(p) => window.location.assign(`/${p}`)} />
     </div>
   );
 };

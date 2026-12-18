@@ -14,12 +14,15 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
+    "fast-png": "^8.0.0",
     "hono": "^4.12.1",
+    "jpeg-js": "^0.4.4",
     "react-example": "file:../..",
     "zod": "^3.25.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261123.1",
+    "@types/jpeg-js": "^0.3.0",
     "tsx": "^4.21.0",
     "typescript": "^5.8.3",
     "wrangler": "^4.167.0"

@@ -1,0 +1,35 @@
+{
+  "name": "hybrid-widgets",
+  "displayName": "Hybrid Widget Warehouse",
+  "version": "1.0.0",
+  "description": "Interactive inline-SVG + KaTeX + HTML hybrid widgets (equation cards, benchmark protocols, visual SVG MCQ quizzes, checklists) embeddable via {{widget:id}}.",
+  "resourcesDirectory": "/plugins/hybrid-widgets/resources",
+  "capabilities": [
+    "hybrid-widget-warehouse",
+    "katex-equation-cards",
+    "svg-mcq-quizzes",
+    "article-shortcode-embed",
+    "mcp-bridge-authoring"
+  ],
+  "defaultSettings": {
+    "enabled": true,
+    "allowCustomShortcodes": true,
+    "katexHydration": true
+  },
+  "settingsSchema": [
+    {
+      "key": "allowCustomShortcodes",
+      "label": "Allow Custom {{widget:id}} Shortcodes",
+      "type": "boolean",
+      "description": "Enable embedding D1-stored hybrid widgets inside /blog articles.",
+      "defaultValue": true
+    },
+    {
+      "key": "katexHydration",
+      "label": "Enable KaTeX Math Hydration",
+      "type": "boolean",
+      "description": "Render [data-latex] expressions inside Equation and Lab Hybrid Widgets.",
+      "defaultValue": true
+    }
+  ]
+}

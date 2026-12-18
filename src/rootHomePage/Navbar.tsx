@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronDown, Code2, FlaskConical, Layers, LineChart, Menu, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Code2, Layers, Menu, Sparkles, X } from 'lucide-react';
 import { Logo } from '../shared/components/Logo';
 
 interface NavbarProps {
@@ -63,8 +63,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     const resourcesRef = useRef<HTMLDivElement>(null);
     const prototypesRef = useRef<HTMLDivElement>(null);
 
-    const navigateAgents = onNavigateAgents || onNavigateDevLush || (() => window.location.assign('/agents'));
     const navigateGuide = onNavigateGuide || onNavigateSoftware || (() => window.location.assign('/guide'));
+    const navigateCatalog = () => window.location.assign('/catalog');
     const navigateAgentWorkspace = onNavigateAgentWorkspace || (() => {
         if ((window as any).smartNavigate) {
             (window as any).smartNavigate('/workspace');
@@ -79,27 +79,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             window.location.assign('/resources/usecases');
         }
     });
-    const navigateFinhub = onNavigateFinhub || (() => window.location.assign('/finhub'));
     const navigateCodeConcepts = onNavigateCodeConcepts || (() => window.location.assign('/code_concepts/general'));
 
     const pathname = window.location.pathname;
     const isAgentWorkspace = pathname.startsWith('/workspace') || pathname.startsWith('/agent-workspace');
     const isUseCases = pathname.startsWith('/resources') || pathname.startsWith('/usecases') || pathname.startsWith('/case-studies');
     const isGuide = pathname.startsWith('/guide') || pathname.startsWith('/software_manual') || pathname.startsWith('/software-manual') || pathname.startsWith('/software');
-    const currentArea = pathname.startsWith('/agents/templates')
-        ? 'Project surfaces'
+    const currentArea = pathname === '/catalog' || pathname.startsWith('/catalog/')
+        ? 'Prompt Catalog'
         : isAgentWorkspace
         ? 'Agent Workspace'
         : isUseCases
         ? 'Use Cases'
         : isGuide
         ? 'Guide'
-        : pathname.startsWith('/agents')
-        ? 'Agent catalog'
         : pathname.startsWith('/contact')
         ? 'Contact'
-        : pathname.startsWith('/finhub')
-        ? 'Finhub'
         : pathname.startsWith('/code_concepts')
         ? 'Code Concepts'
         : pathname.startsWith('/blogs')
@@ -108,8 +103,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         ? 'Blog'
         : 'Home';
 
-    const isResourcesActive = currentArea === 'Use Cases' || currentArea === 'Guide' || currentArea === 'Agent catalog' || currentArea === 'Blog';
-    const isPrototypesActive = currentArea === 'Finhub' || currentArea === 'Code Concepts';
+    const isResourcesActive = currentArea === 'Use Cases' || currentArea === 'Guide' || currentArea === 'Prompt Catalog' || currentArea === 'Blog';
+    const isPrototypesActive = currentArea === 'Code Concepts';
     const glass = variant === 'glass';
 
     const prototypeItems = [
@@ -123,13 +118,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             action: () => window.open('https://remove.gptx.vip', '_blank', 'noopener,noreferrer'),
         },
         {
-            id: 'finhub',
-            label: 'Finhub',
-            hint: 'Financial analytics',
-            icon: LineChart,
-            prefix: '/finhub',
+            id: 'prompt-catalog',
+            label: 'Prompt Catalog',
+            hint: 'AI Photo Prompts',
+            icon: Sparkles,
+            prefix: '/catalog',
             isExternal: false,
-            action: navigateFinhub,
+            action: navigateCatalog,
         },
         {
             id: 'code-concepts',
@@ -139,15 +134,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             prefix: '/code_concepts',
             isExternal: false,
             action: navigateCodeConcepts,
-        },
-        {
-            id: 'agent-labs',
-            label: 'Agent Labs',
-            hint: 'Run an agent topic',
-            icon: FlaskConical,
-            prefix: '/agents/lab',
-            isExternal: false,
-            action: () => window.location.assign('/agents/lab'),
         },
         {
             id: 'usecases',
@@ -259,7 +245,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className={`max-w-24 truncate rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-wide sm:max-w-none ${skin.pill}`} aria-label={`Current area: ${currentArea}`}>{currentArea}</span>
                 )}
                 <nav className={`hidden items-center gap-1 text-sm font-semibold xl:flex ${glass ? 'text-slate-600' : 'text-slate-600'}`} aria-label="Primary navigation">
-                    {onNavigateProjectSurfaces && <button type="button" onClick={onNavigateProjectSurfaces} aria-current={currentArea === 'Project surfaces' ? 'page' : undefined} className={navClass(currentArea === 'Project surfaces')}>Project surfaces</button>}
+                    <button type="button" onClick={navigateCatalog} aria-current={currentArea === 'Prompt Catalog' ? 'page' : undefined} className={navClass(currentArea === 'Prompt Catalog')}>Prompt Catalog</button>
                     <button type="button" onClick={navigateAgentWorkspace} aria-current={currentArea === 'Agent Workspace' ? 'page' : undefined} className={navClass(currentArea === 'Agent Workspace')}>Agent Workspace</button>
                     
                     {/* Resources Dropdown */}
@@ -311,11 +297,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 <button
                                     type="button"
                                     role="menuitem"
-                                    onClick={() => { setResourcesOpen(false); navigateAgents(); }}
-                                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${currentArea === 'Agent catalog' ? (glass ? 'bg-ink/10 text-ink' : 'bg-cyan-50 text-cyan-900') : 'hover:bg-slate-100 text-slate-700 hover:text-slate-950'}`}
+                                    onClick={() => { setResourcesOpen(false); navigateCatalog(); }}
+                                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${currentArea === 'Prompt Catalog' ? (glass ? 'bg-ink/10 text-ink' : 'bg-cyan-50 text-cyan-900') : 'hover:bg-slate-100 text-slate-700 hover:text-slate-950'}`}
                                 >
-                                    <span>Agent Catalog</span>
-                                    {currentArea === 'Agent catalog' && <span className="h-1.5 w-1.5 rounded-full bg-cyan-600" />}
+                                    <span>Prompt Catalog</span>
+                                    {currentArea === 'Prompt Catalog' && <span className="h-1.5 w-1.5 rounded-full bg-cyan-600" />}
                                 </button>
                             </div>
                         )}
@@ -443,13 +429,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {open && <nav id="root-mobile-navigation" className={`border-t px-5 py-3 backdrop-blur-2xl xl:hidden ${skin.menu}`} aria-label="Mobile navigation"><div className="mx-auto flex max-w-6xl flex-col gap-1">
                 {onSearch && <form onSubmit={submitSearch} role="search" className="mb-2"><label className="sr-only" htmlFor="root-mobile-site-search">Search project surfaces</label><input id="root-mobile-site-search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={searchPlaceholder} className={`h-11 w-full rounded border px-4 text-sm outline-none ${skin.search} ${skin.ring}`} /></form>}
                 <p className="px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Explore</p>
+                <button type="button" onClick={() => navigate(navigateCatalog)} aria-current={currentArea === 'Prompt Catalog' ? 'page' : undefined} className={menuLinkClass}>Prompt Catalog</button>
                 <button type="button" onClick={() => navigate(navigateAgentWorkspace)} aria-current={currentArea === 'Agent Workspace' ? 'page' : undefined} className={menuLinkClass}>Agent Workspace</button>
-                {onNavigateProjectSurfaces && <button type="button" onClick={() => navigate(onNavigateProjectSurfaces)} aria-current={currentArea === 'Project surfaces' ? 'page' : undefined} className={menuLinkClass}>Project surfaces</button>}
                 <p className="px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Resources</p>
                 <button type="button" onClick={() => navigate(navigateUseCases)} aria-current={currentArea === 'Use Cases' ? 'page' : undefined} className={menuLinkClass}>Use Cases</button>
                 <button type="button" onClick={() => navigate(navigateGuide)} aria-current={currentArea === 'Guide' ? 'page' : undefined} className={menuLinkClass}>Guide</button>
                 <button type="button" onClick={() => navigate(() => window.location.assign('/blog'))} aria-current={currentArea === 'Blog' ? 'page' : undefined} className={menuLinkClass}>Blog</button>
-                <button type="button" onClick={() => navigate(navigateAgents)} aria-current={currentArea === 'Agent catalog' ? 'page' : undefined} className={menuLinkClass}>Agent Catalog</button>
                 <p className="px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Prototypes</p>
                 {prototypeItems.map((proto) => {
                     const ProtoIcon = proto.icon;

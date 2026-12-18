@@ -9,11 +9,19 @@ import {
   Tag,
 } from 'lucide-react';
 import type { BlogArticleDto } from '../shared/cmsContracts';
+import type {
+  HybridWidget,
+  SvgVisualComponentResource,
+} from '../shared/cmsPluginContracts';
+import { ArticleRichBodyRenderer } from '../shared/components/cms/InteractiveSvgVisualRenderer';
 import './medium-article.css';
 
 interface BlogArticleReaderProps {
   article: BlogArticleDto;
   related: BlogArticleDto[];
+  svgComponents?: Record<string, SvgVisualComponentResource>;
+  hybridWidgets?: Record<string, HybridWidget>;
+  jsonLd?: Record<string, unknown> | null;
   onBack: () => void;
   onSelectSlug: (slug: string) => void;
   onSelectTag?: (tag: string) => void;
@@ -33,6 +41,9 @@ function formatDate(iso: string | null): string {
 export const BlogArticleReader: React.FC<BlogArticleReaderProps> = ({
   article,
   related,
+  svgComponents = {},
+  hybridWidgets = {},
+  jsonLd = null,
   onBack,
   onSelectSlug,
   onSelectTag,
@@ -48,6 +59,18 @@ export const BlogArticleReader: React.FC<BlogArticleReaderProps> = ({
       document.title = prevTitle;
     };
   }, [article.seoTitle, article.title]);
+
+  useEffect(() => {
+    if (!jsonLd) return;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'gptx-article-jsonld';
+    script.textContent = JSON.stringify(jsonLd);
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [jsonLd]);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -198,10 +221,12 @@ export const BlogArticleReader: React.FC<BlogArticleReaderProps> = ({
           </figure>
         )}
 
-        {/* Rich HTML Body */}
-        <div
-          className="medium-prose mt-8"
-          dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+        {/* Rich HTML + Embedded SVG / Hybrid Widget Body */}
+        <ArticleRichBodyRenderer
+          contentHtml={article.contentHtml}
+          preloadedSvgMap={svgComponents}
+          preloadedHybridWidgets={hybridWidgets}
+          className="mt-8"
         />
 
         {/* Tags Footer */}

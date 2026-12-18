@@ -1,0 +1,233 @@
+{
+  "name": "seo-suite",
+  "displayName": "GPTX.VIP SEO Suite",
+  "version": "1.0.0",
+  "description": "Technical SEO suite for GPTX.VIP: global title templates & webmaster verification, dynamic robots.txt editor, smart noindex-aware XML sitemap with images, 301/302/307/410 redirect manager, slug-change auto-redirects, 404 monitor, IndexNow instant indexing, and sitewide audit—bridged to /mcp.",
+  "resourcesDirectory": "/plugins/seo-suite/resources",
+  "capabilities": [
+    "global-seo-templates",
+    "webmaster-verification-meta",
+    "dynamic-robots-txt",
+    "smart-xml-sitemap-with-images",
+    "edge-redirect-manager",
+    "auto-slug-change-redirects",
+    "404-monitor",
+    "rich-schema-graph",
+    "faq-auto-schema",
+    "indexnow-instant-indexing",
+    "sitewide-seo-audit",
+    "internal-link-suggester",
+    "universal-plugin-settings"
+  ],
+  "defaultSettings": {
+    "enabled": true,
+    "siteName": "GPTX.VIP",
+    "titleSeparator": "—",
+    "homeTitle": "GPTX.VIP — Interactive AI Agent Workspaces & Live Code Sandboxes",
+    "homeDescription": "GPTX.VIP — See how agent systems and code actually work in live zero-setup in-browser workspaces. Explore interactive Agent Labs, quantitative logic, and enterprise sandboxes.",
+    "articlesTitleTemplate": "%title% %sep% %sitename%",
+    "defaultOgImageUrl": "/images/og-preview.png",
+    "twitterHandle": "",
+    "defaultRobots": "index, follow",
+    "googleSiteVerification": "",
+    "bingSiteVerification": "",
+    "yandexVerification": "",
+    "pinterestVerification": "c0abaf35ea7fd9459074461479864c52",
+    "robotsTxt": "User-agent: Googlebot\nAllow: /\nAllow: /blog\nAllow: /api/blog\nAllow: /api/plugins/\nDisallow: /admin\nDisallow: /mcp\nDisallow: /api/admin/\nDisallow: /api/auth/\nDisallow: /api/mcp/\n\nUser-agent: *\nAllow: /\nAllow: /blog\nAllow: /api/blog\nAllow: /api/plugins/\nDisallow: /admin\nDisallow: /mcp\nDisallow: /api/admin/\nDisallow: /api/auth/\nDisallow: /api/mcp/\n\nSitemap: https://gptx.vip/sitemap.xml",
+    "sitemapEnabled": true,
+    "sitemapIncludeImages": true,
+    "sitemapExcludeNoindex": true,
+    "sitemapIncludeLegalPages": true,
+    "autoRedirectOnSlugChange": true,
+    "monitor404Enabled": true,
+    "schemaBreadcrumbsEnabled": true,
+    "schemaFaqAutoExtract": true,
+    "indexNowEnabled": false,
+    "indexNowKey": "",
+    "indexNowAutoPingOnPublish": true,
+    "indexNowEndpoint": "https://api.indexnow.org/indexnow"
+  },
+  "settingsSchema": [
+    {
+      "key": "siteName",
+      "label": "Site Brand Name (%sitename%)",
+      "type": "string",
+      "description": "Used in Organization/WebSite JSON-LD and %sitename% title template tokens.",
+      "defaultValue": "GPTX.VIP"
+    },
+    {
+      "key": "titleSeparator",
+      "label": "Title Separator (%sep%)",
+      "type": "select",
+      "description": "Separator inserted for %sep% in automated page title templates.",
+      "defaultValue": "—",
+      "options": [
+        { "value": "—", "label": "Em Dash (—)" },
+        { "value": "|", "label": "Pipe (|)" },
+        { "value": "·", "label": "Middle Dot (·)" },
+        { "value": "-", "label": "Hyphen (-)" }
+      ]
+    },
+    {
+      "key": "homeTitle",
+      "label": "Homepage SEO Title",
+      "type": "string",
+      "description": "Primary title for the GPTX.VIP landing page.",
+      "defaultValue": "GPTX.VIP — Interactive AI Agent Workspaces & Live Code Sandboxes"
+    },
+    {
+      "key": "homeDescription",
+      "label": "Homepage Meta Description",
+      "type": "string",
+      "description": "Primary meta description for /.",
+      "defaultValue": "GPTX.VIP — See how agent systems and code actually work in live zero-setup in-browser workspaces. Explore interactive Agent Labs, quantitative logic, and enterprise sandboxes."
+    },
+    {
+      "key": "articlesTitleTemplate",
+      "label": "Blog Article Title Template",
+      "type": "string",
+      "description": "Applied when a blog article has no custom seoTitle (%title%, %sep%, %sitename%).",
+      "defaultValue": "%title% %sep% %sitename%"
+    },
+    {
+      "key": "defaultOgImageUrl",
+      "label": "Fallback Social Share Image (og:image)",
+      "type": "string",
+      "description": "Used when a route or article has no cover/OG image URL.",
+      "defaultValue": "/images/og-preview.png"
+    },
+    {
+      "key": "twitterHandle",
+      "label": "Twitter / X Site Handle",
+      "type": "string",
+      "description": "Optional @handle emitted in <meta name=\"twitter:site\">.",
+      "defaultValue": ""
+    },
+    {
+      "key": "defaultRobots",
+      "label": "Default Robots Meta Directive",
+      "type": "string",
+      "description": "Default robots meta tag for public pages without a per-page override.",
+      "defaultValue": "index, follow"
+    },
+    {
+      "key": "googleSiteVerification",
+      "label": "Google Search Console Verification Code",
+      "type": "string",
+      "description": "Value emitted in <meta name=\"google-site-verification\">.",
+      "defaultValue": ""
+    },
+    {
+      "key": "bingSiteVerification",
+      "label": "Bing Webmaster Verification Code",
+      "type": "string",
+      "description": "Value emitted in <meta name=\"msvalidate.01\">.",
+      "defaultValue": ""
+    },
+    {
+      "key": "yandexVerification",
+      "label": "Yandex Webmaster Verification Code",
+      "type": "string",
+      "description": "Value emitted in <meta name=\"yandex-verification\">.",
+      "defaultValue": ""
+    },
+    {
+      "key": "pinterestVerification",
+      "label": "Pinterest Domain Verification Code",
+      "type": "string",
+      "description": "Value emitted in <meta name=\"p:domain_verify\">.",
+      "defaultValue": "c0abaf35ea7fd9459074461479864c52"
+    },
+    {
+      "key": "robotsTxt",
+      "label": "robots.txt Content",
+      "type": "textarea",
+      "description": "Served dynamically at /robots.txt from Cloudflare D1.",
+      "defaultValue": "User-agent: Googlebot\nAllow: /\nAllow: /blog\nAllow: /api/blog\nAllow: /api/plugins/\nDisallow: /admin\nDisallow: /mcp\nDisallow: /api/admin/\nDisallow: /api/auth/\nDisallow: /api/mcp/\n\nUser-agent: *\nAllow: /\nAllow: /blog\nAllow: /api/blog\nAllow: /api/plugins/\nDisallow: /admin\nDisallow: /mcp\nDisallow: /api/admin/\nDisallow: /api/auth/\nDisallow: /api/mcp/\n\nSitemap: https://gptx.vip/sitemap.xml"
+    },
+    {
+      "key": "sitemapEnabled",
+      "label": "Enable Dynamic XML Sitemap (/sitemap.xml)",
+      "type": "boolean",
+      "description": "Serve /sitemap.xml dynamically from Cloudflare D1.",
+      "defaultValue": true
+    },
+    {
+      "key": "sitemapIncludeImages",
+      "label": "Include Image Tags in XML Sitemap",
+      "type": "boolean",
+      "description": "Emit <image:image> tags for article cover images.",
+      "defaultValue": true
+    },
+    {
+      "key": "sitemapExcludeNoindex",
+      "label": "Exclude noindex Pages from XML Sitemap",
+      "type": "boolean",
+      "description": "Automatically omit articles marked noindex.",
+      "defaultValue": true
+    },
+    {
+      "key": "sitemapIncludeLegalPages",
+      "label": "Include Legal & Compliance Pages in Sitemap",
+      "type": "boolean",
+      "description": "Include /legal, /privacy, /terms, /security, /data in /sitemap.xml.",
+      "defaultValue": true
+    },
+    {
+      "key": "autoRedirectOnSlugChange",
+      "label": "Auto-Create 301 Redirect When Article Slug Changes",
+      "type": "boolean",
+      "description": "Automatically saves a 301 redirect from /blog/<old-slug> to /blog/<new-slug>.",
+      "defaultValue": true
+    },
+    {
+      "key": "monitor404Enabled",
+      "label": "Monitor Unmatched 404 Hits",
+      "type": "boolean",
+      "description": "Log broken public URLs to D1 so they can be converted into 301 redirects.",
+      "defaultValue": true
+    },
+    {
+      "key": "schemaBreadcrumbsEnabled",
+      "label": "Emit BreadcrumbList JSON-LD Schema",
+      "type": "boolean",
+      "description": "Automatically output BreadcrumbList JSON-LD on blog articles.",
+      "defaultValue": true
+    },
+    {
+      "key": "schemaFaqAutoExtract",
+      "label": "Auto-Extract FAQPage Schema from Article Q&A Headings",
+      "type": "boolean",
+      "description": "Detects question headings (<h2>/<h3> ending with ?) or <details><summary> FAQ blocks and emits FAQPage JSON-LD.",
+      "defaultValue": true
+    },
+    {
+      "key": "indexNowEnabled",
+      "label": "Enable IndexNow Instant Indexing",
+      "type": "boolean",
+      "description": "Notify IndexNow-supported search engines immediately on publish/update.",
+      "defaultValue": false
+    },
+    {
+      "key": "indexNowKey",
+      "label": "IndexNow Verification Key",
+      "type": "string",
+      "description": "8-128 alphanumeric/hyphen key hosted automatically at /<key>.txt.",
+      "defaultValue": ""
+    },
+    {
+      "key": "indexNowAutoPingOnPublish",
+      "label": "Auto-Ping IndexNow When Publishing Articles",
+      "type": "boolean",
+      "description": "Automatically submit published non-noindex article URLs to IndexNow on publish.",
+      "defaultValue": true
+    },
+    {
+      "key": "indexNowEndpoint",
+      "label": "IndexNow Submission Endpoint",
+      "type": "string",
+      "description": "IndexNow API URL (default: https://api.indexnow.org/indexnow).",
+      "defaultValue": "https://api.indexnow.org/indexnow"
+    }
+  ]
+}

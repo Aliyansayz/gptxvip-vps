@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BubbleMenu,
   EditorContent,
@@ -18,16 +18,20 @@ import {
   AlignLeft,
   AlignRight,
   ArrowLeft,
+  Blocks,
   Bold,
+  Calendar,
   Check,
   Code,
   Code2,
   Eye,
+  Gauge,
   Heading2,
   Heading3,
   Highlighter,
   Image as ImageIcon,
   Italic,
+  Layers,
   Link2,
   List,
   ListOrdered,
@@ -55,9 +59,17 @@ import {
   slugifyTitle,
   type BlogArticleDto,
   type BlogArticleInput,
+  type BlogArticleSchemaType,
   type BlogPostStatus,
 } from '../shared/cmsContracts';
+import {
+  analyzeArticleSeo,
+  type HybridWidget,
+  type SvgVisualComponentResource,
+} from '../shared/cmsPluginContracts';
+import { ArticleRichBodyRenderer } from '../shared/components/cms/InteractiveSvgVisualRenderer';
 import { cmsApiClient } from '../services/cmsApiClient';
+import { AdminMediaGalleryPanel } from './panels/AdminMediaGalleryPanel';
 import '../blog/medium-article.css';
 
 interface MediumArticleEditorProps {
@@ -99,9 +111,31 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
   const [authorBio, setAuthorBio] = useState(initialArticle?.authorBio ?? '');
   const [status, setStatus] = useState<BlogPostStatus>(initialArticle?.status ?? 'draft');
   const [featured, setFeatured] = useState(initialArticle?.featured ?? false);
+  const [scheduledAt, setScheduledAt] = useState(
+    initialArticle?.scheduledAt
+      ? initialArticle.scheduledAt.slice(0, 16)
+      : ''
+  );
   const [seoTitle, setSeoTitle] = useState(initialArticle?.seoTitle ?? '');
   const [seoDescription, setSeoDescription] = useState(initialArticle?.seoDescription ?? '');
   const [canonicalUrl, setCanonicalUrl] = useState(initialArticle?.canonicalUrl ?? '');
+  const [seoFocusKeyword, setSeoFocusKeyword] = useState(
+    initialArticle?.seoFocusKeyword ?? ''
+  );
+  const [seoTagsText, setSeoTagsText] = useState(
+    (initialArticle?.seoTags ?? []).join(', ')
+  );
+  const [ogTitle, setOgTitle] = useState(initialArticle?.ogTitle ?? '');
+  const [ogImageUrl, setOgImageUrl] = useState(initialArticle?.ogImageUrl ?? '');
+  const [robots, setRobots] = useState(initialArticle?.robots ?? 'index, follow');
+  const [schemaType, setSchemaType] = useState<BlogArticleSchemaType>(
+    initialArticle?.schemaType ?? 'BlogPosting'
+  );
+
+  const [svgLibrary, setSvgLibrary] = useState<SvgVisualComponentResource[]>([]);
+  const [widgetLibrary, setWidgetLibrary] = useState<HybridWidget[]>([]);
+  const [embedPickerOpen, setEmbedPickerOpen] = useState<'svg' | 'widget' | null>(null);
+  const [galleryPickerTarget, setGalleryPickerTarget] = useState<'cover' | 'inline' | null>(null);
 
   const [showSettings, setShowSettings] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
@@ -170,6 +204,82 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
   const wordCount = editor?.storage.characterCount?.words() ?? liveMetrics.wordCount;
   const charCount = editor?.storage.characterCount?.characters() ?? 0;
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.allSettled([
+      cmsApiClient.listSvgComponents(),
+      cmsApiClient.listHybridWidgets(),
+    ]).then(([svgRes, widgetRes]) => {
+      if (cancelled) return;
+      if (svgRes.status === 'fulfilled') setSvgLibrary(svgRes.value.components);
+      if (widgetRes.status === 'fulfilled') setWidgetLibrary(widgetRes.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const svgMap = useMemo(
+    () =>
+      Object.fromEntries(svgLibrary.map((item) => [item.componentId, item])),
+    [svgLibrary]
+  );
+
+  const widgetMap = useMemo(
+    () =>
+      Object.fromEntries(widgetLibrary.map((item) => [item.widgetId, item])),
+    [widgetLibrary]
+  );
+
+  const parsedSeoTags = useMemo(
+    () =>
+      seoTagsText
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean),
+    [seoTagsText]
+  );
+
+  const liveSeoAudit = useMemo(
+    () =>
+      analyzeArticleSeo({
+        title: title || 'Untitled Story',
+        slug,
+        contentHtml: currentHtml,
+        coverImageUrl: coverImageUrl.trim() || null,
+        coverImageAlt: coverImageAlt.trim() || null,
+        seoTitle: seoTitle.trim() || null,
+        seoDescription: seoDescription.trim() || null,
+        seoFocusKeyword: seoFocusKeyword.trim() || null,
+        seoTags: parsedSeoTags,
+        tags,
+        canonicalUrl: canonicalUrl.trim() || null,
+        ogTitle: ogTitle.trim() || null,
+      }),
+    [
+      title,
+      slug,
+      currentHtml,
+      coverImageUrl,
+      coverImageAlt,
+      seoTitle,
+      seoDescription,
+      seoFocusKeyword,
+      parsedSeoTags,
+      tags,
+      canonicalUrl,
+      ogTitle,
+    ]
+  );
+
+  const insertEmbedShortcode = (token: string, label: string) => {
+    if (!editor) return;
+    editor.chain().focus().insertContent(`<p>${token}</p>`).run();
+    setEmbedPickerOpen(null);
+    setPlusMenuOpen(false);
+    toast.success(`Inserted ${label} shortcode (${token})`);
+  };
 
   const addTag = (raw: string) => {
     const cleaned = raw.trim().replace(/^#/, '');
@@ -262,9 +372,19 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
       authorBio: authorBio.trim() || null,
       status: nextStatus,
       featured,
+      scheduledAt:
+        nextStatus === 'scheduled' && scheduledAt
+          ? new Date(scheduledAt).toISOString()
+          : null,
       seoTitle: seoTitle.trim() || null,
       seoDescription: seoDescription.trim() || null,
       canonicalUrl: canonicalUrl.trim() || null,
+      seoFocusKeyword: seoFocusKeyword.trim() || null,
+      seoTags: parsedSeoTags,
+      ogTitle: ogTitle.trim() || null,
+      ogImageUrl: ogImageUrl.trim() || null,
+      robots: robots.trim() || 'index, follow',
+      schemaType,
     };
 
     setSaving(true);
@@ -480,6 +600,24 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
             >
               <ImageIcon className="h-3.5 w-3.5" />
             </ToolbarBtn>
+            <ToolbarBtn
+              title="Insert Interactive SVG Visual"
+              active={embedPickerOpen === 'svg'}
+              onClick={() =>
+                setEmbedPickerOpen((v) => (v === 'svg' ? null : 'svg'))
+              }
+            >
+              <Layers className="h-3.5 w-3.5" />
+            </ToolbarBtn>
+            <ToolbarBtn
+              title="Insert Hybrid Widget"
+              active={embedPickerOpen === 'widget'}
+              onClick={() =>
+                setEmbedPickerOpen((v) => (v === 'widget' ? null : 'widget'))
+              }
+            >
+              <Blocks className="h-3.5 w-3.5" />
+            </ToolbarBtn>
           </div>
         )}
 
@@ -583,11 +721,93 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => setGalleryPickerTarget('inline')}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#343edb] hover:bg-zinc-50 cursor-pointer"
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              <span>Pick R2 Gallery</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setImagePromptOpen(false)}
               className="p-2 text-zinc-400 hover:text-zinc-800 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive SVG / Hybrid Widget Picker Drawer */}
+      {embedPickerOpen && !previewMode && (
+        <div className="border-b border-black/10 bg-zinc-50 px-5 py-3">
+          <div className="mx-auto max-w-[740px] space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                {embedPickerOpen === 'svg'
+                  ? `Insert Interactive SVG Visual (${svgLibrary.length})`
+                  : `Insert Hybrid Widget (${widgetLibrary.length})`}
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmbedPickerOpen(null)}
+                className="p-1 text-zinc-400 hover:text-zinc-800 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+              {embedPickerOpen === 'svg' ? (
+                svgLibrary.length === 0 ? (
+                  <p className="text-xs text-zinc-500">
+                    No SVG visuals available yet. Create one in SVG Visuals Studio.
+                  </p>
+                ) : (
+                  svgLibrary.map((svg) => (
+                    <button
+                      key={svg.componentId}
+                      type="button"
+                      onClick={() =>
+                        insertEmbedShortcode(
+                          `{{svg:${svg.componentId}}}`,
+                          svg.title
+                        )
+                      }
+                      className="flex flex-col items-start rounded-xl border border-black/10 bg-white px-3 py-2 text-left hover:border-[#343edb] cursor-pointer"
+                    >
+                      <span className="text-xs font-bold text-zinc-900">
+                        {svg.title}
+                      </span>
+                      <span className="font-mono text-[10px] text-zinc-500">
+                        {`{{svg:${svg.componentId}}}`} · {svg.category}
+                      </span>
+                    </button>
+                  ))
+                )
+              ) : widgetLibrary.length === 0 ? (
+                <p className="text-xs text-zinc-500">
+                  No Hybrid Widgets available yet. Create one in Hybrid Widgets Studio.
+                </p>
+              ) : (
+                widgetLibrary.map((w) => (
+                  <button
+                    key={w.widgetId}
+                    type="button"
+                    onClick={() =>
+                      insertEmbedShortcode(`{{widget:${w.widgetId}}}`, w.name)
+                    }
+                    className="flex flex-col items-start rounded-xl border border-black/10 bg-white px-3 py-2 text-left hover:border-[#343edb] cursor-pointer"
+                  >
+                    <span className="text-xs font-bold text-zinc-900">
+                      {w.name}
+                    </span>
+                    <span className="font-mono text-[10px] text-zinc-500">
+                      {`{{widget:${w.widgetId}}}`} · {w.category}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -617,9 +837,11 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
                     className="w-full max-h-[420px] rounded-2xl object-cover outline outline-1 outline-black/10"
                   />
                 )}
-                <div
-                  className="medium-prose pt-2"
-                  dangerouslySetInnerHTML={{ __html: currentHtml }}
+                <ArticleRichBodyRenderer
+                  contentHtml={currentHtml}
+                  preloadedSvgMap={svgMap}
+                  preloadedHybridWidgets={widgetMap}
+                  className="pt-2"
                 />
               </div>
             ) : (
@@ -665,6 +887,14 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
                         <ImageIcon className="h-3.5 w-3.5" />
                       )}
                       <span>Add Cover Image</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGalleryPickerTarget('cover')}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#343edb] hover:border-[#343edb]/40 cursor-pointer"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      <span>R2 Gallery</span>
                     </button>
                     <input
                       type="url"
@@ -964,9 +1194,24 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
                   className="min-h-[40px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs font-semibold text-zinc-900 focus:border-[#343edb] focus:outline-none"
                 >
                   <option value="draft">Draft (Hidden from /blog)</option>
+                  <option value="scheduled">Scheduled (Auto-publish)</option>
                   <option value="published">Published (Live on /blog)</option>
                   <option value="archived">Archived</option>
                 </select>
+                {status === 'scheduled' && (
+                  <label className="mt-2 flex flex-col gap-1 text-[11px] font-semibold text-zinc-600">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5 text-[#343edb]" />
+                      Scheduled Publish Time (UTC / Local)
+                    </span>
+                    <input
+                      type="datetime-local"
+                      value={scheduledAt}
+                      onChange={(e) => setScheduledAt(e.target.value)}
+                      className="min-h-[38px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                    />
+                  </label>
+                )}
               </div>
 
               <label className="flex items-center justify-between rounded-xl border border-black/10 bg-[#fcfbf9] px-3.5 py-2.5 cursor-pointer">
@@ -1093,9 +1338,37 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
               </div>
 
               <div className="border-t border-black/10 pt-4 space-y-3">
-                <div className="font-bold uppercase tracking-wider text-zinc-500">
-                  SEO Overrides
+                <div className="flex items-center justify-between">
+                  <div className="font-bold uppercase tracking-wider text-zinc-500">
+                    SEO Overrides &amp; Score
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      liveSeoAudit.score >= 80
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : liveSeoAudit.score >= 55
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-rose-100 text-rose-800'
+                    }`}
+                  >
+                    <Gauge className="h-3 w-3" />
+                    {liveSeoAudit.score}/100 ({liveSeoAudit.grade})
+                  </span>
                 </div>
+                <input
+                  type="text"
+                  value={seoFocusKeyword}
+                  onChange={(e) => setSeoFocusKeyword(e.target.value)}
+                  placeholder="Focus keyword (e.g. autonomous ai agents)"
+                  className="min-h-[38px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={seoTagsText}
+                  onChange={(e) => setSeoTagsText(e.target.value)}
+                  placeholder="SEO topic tags (comma-separated)"
+                  className="min-h-[38px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                />
                 <input
                   type="text"
                   value={seoTitle}
@@ -1107,9 +1380,46 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
                   rows={2}
                   value={seoDescription}
                   onChange={(e) => setSeoDescription(e.target.value)}
-                  placeholder="Custom meta description (optional)"
+                  placeholder="Custom meta description (120–160 chars)"
                   className="w-full rounded-xl border border-black/15 bg-[#fcfbf9] p-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
                 />
+                <input
+                  type="text"
+                  value={ogTitle}
+                  onChange={(e) => setOgTitle(e.target.value)}
+                  placeholder="Open Graph title override"
+                  className="min-h-[38px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                />
+                <input
+                  type="url"
+                  value={ogImageUrl}
+                  onChange={(e) => setOgImageUrl(e.target.value)}
+                  placeholder="Open Graph image URL override"
+                  className="min-h-[38px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={robots}
+                    onChange={(e) => setRobots(e.target.value)}
+                    className="min-h-[38px] rounded-xl border border-black/15 bg-[#fcfbf9] px-2.5 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                  >
+                    <option value="index, follow">index, follow</option>
+                    <option value="noindex, follow">noindex, follow</option>
+                    <option value="noindex, nofollow">noindex, nofollow</option>
+                  </select>
+                  <select
+                    value={schemaType}
+                    onChange={(e) =>
+                      setSchemaType(e.target.value as BlogArticleSchemaType)
+                    }
+                    className="min-h-[38px] rounded-xl border border-black/15 bg-[#fcfbf9] px-2.5 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
+                  >
+                    <option value="BlogPosting">BlogPosting</option>
+                    <option value="TechArticle">TechArticle</option>
+                    <option value="Article">Article</option>
+                    <option value="NewsArticle">NewsArticle</option>
+                  </select>
+                </div>
                 <input
                   type="url"
                   value={canonicalUrl}
@@ -1117,11 +1427,63 @@ export const MediumArticleEditor: React.FC<MediumArticleEditorProps> = ({
                   placeholder="Canonical URL (if cross-posted from Medium)"
                   className="min-h-[38px] w-full rounded-xl border border-black/15 bg-[#fcfbf9] px-3 text-xs text-zinc-900 focus:border-[#343edb] focus:outline-none"
                 />
+                {liveSeoAudit.checks.some((c) => !c.passed) && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 space-y-1">
+                    {liveSeoAudit.checks
+                      .filter((c) => !c.passed)
+                      .slice(0, 3)
+                      .map((c) => (
+                        <div key={c.id}>• {c.tip}</div>
+                      ))}
+                  </div>
+                )}
               </div>
             </div>
           </aside>
         )}
       </div>
+
+      {galleryPickerTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-zinc-800 bg-[#09090b] p-6 text-zinc-100 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-white">
+                Select Image from Cloudflare R2 Gallery
+              </div>
+              <button
+                type="button"
+                onClick={() => setGalleryPickerTarget(null)}
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <AdminMediaGalleryPanel
+              compact
+              onPickImage={(asset) => {
+                if (galleryPickerTarget === 'cover') {
+                  setCoverImageUrl(asset.publicUrl);
+                  if (!coverImageAlt && asset.altText) {
+                    setCoverImageAlt(asset.altText);
+                  }
+                } else if (editor) {
+                  editor
+                    .chain()
+                    .focus()
+                    .setImage({
+                      src: asset.publicUrl,
+                      alt: asset.altText || asset.filename,
+                    })
+                    .run();
+                  setImagePromptOpen(false);
+                }
+                setGalleryPickerTarget(null);
+                toast.success(`Inserted R2 image ${asset.filename}`);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

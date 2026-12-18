@@ -16,4 +16,5 @@ export interface CmsWorkerEnv {
 export interface CmsWorkerVariables {
   user: AdminSessionUser | null;
   sessionId: string | null;
+  requestId: string;
 }

@@ -4,6 +4,22 @@ import { and, desc, eq, ne } from 'drizzle-orm';
 import type { CmsWorkerEnv, CmsWorkerVariables } from '../env';
 import { blogPosts } from '../db/schema';
 import { serializeBlogRow } from '../utils/htmlSanitizer';
+import {
+  buildArticleJsonLd,
+  extractEmbeddedSvgIds,
+  listHybridWidgetShortcodes,
+} from '../../../shared/cmsPluginContracts';
+import {
+  buildBreadcrumbListNode,
+  buildFaqPageNode,
+  extractFaqItemsFromHtml,
+} from '../../../shared/seoSuiteContracts';
+import {
+  getSvgComponentById,
+  promoteDueScheduledArticles,
+} from '../services/svgAndMcpService';
+import { getHybridWidgetByIdOrSlug } from '../services/hybridWidgetService';
+import { getSeoSuiteSettings } from '../services/seoSuiteService';
 
 export function createPublicBlogRoutes() {
   const blog = new Hono<{
@@ -15,6 +31,8 @@ export function createPublicBlogRoutes() {
     if (!c.env?.DB) {
       return c.json({ ok: true, articles: [], categories: [], tags: [], total: 0 });
     }
+
+    await promoteDueScheduledArticles(c.env.DB);
 
     const search = (c.req.query('search') ?? '').trim().toLowerCase();
     const category = (c.req.query('category') ?? '').trim();
@@ -28,7 +46,11 @@ export function createPublicBlogRoutes() {
       .select()
       .from(blogPosts)
       .where(eq(blogPosts.status, 'published'))
-      .orderBy(desc(blogPosts.featured), desc(blogPosts.publishedAt), desc(blogPosts.createdAt));
+      .orderBy(
+        desc(blogPosts.featured),
+        desc(blogPosts.publishedAt),
+        desc(blogPosts.createdAt)
+      );
 
     const allPublished = rows.map(serializeBlogRow);
     const categoriesSet = new Set<string>();
@@ -85,6 +107,8 @@ export function createPublicBlogRoutes() {
       return c.json({ ok: false, error: 'Database unavailable' }, 503);
     }
 
+    await promoteDueScheduledArticles(c.env.DB);
+
     const slug = (c.req.param('slug') ?? '').trim().toLowerCase();
     if (!slug) {
       return c.json({ ok: false, error: 'Article slug is required' }, 400);
@@ -104,6 +128,41 @@ export function createPublicBlogRoutes() {
 
     const article = serializeBlogRow(row);
 
+    const svgIds = extractEmbeddedSvgIds(article.contentHtml);
+    const svgComponents: Record<string, unknown> = {};
+    for (const svgId of svgIds) {
+      const comp = await getSvgComponentById(c.env.DB, svgId);
+      if (comp) svgComponents[svgId] = comp;
+    }
+
+    const widgetIds = listHybridWidgetShortcodes(article.contentHtml);
+    const hybridWidgets: Record<string, unknown> = {};
+    for (const widgetId of widgetIds) {
+      const w = await getHybridWidgetByIdOrSlug(c.env.DB, widgetId);
+      if (w) hybridWidgets[widgetId] = w;
+    }
+
+    const origin = c.env.APP_ORIGIN || new URL(c.req.url).origin;
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    const seoSettings = await getSeoSuiteSettings(c.env.DB);
+    const articleSchema = buildArticleJsonLd(article, cleanOrigin);
+    const graphNodes: Record<string, unknown>[] = [articleSchema];
+    if (seoSettings.enabled && seoSettings.schemaBreadcrumbsEnabled) {
+      graphNodes.push(
+        buildBreadcrumbListNode([
+          { name: seoSettings.siteName, url: `${cleanOrigin}/` },
+          { name: 'Blog', url: `${cleanOrigin}/blog` },
+          { name: article.title, url: `${cleanOrigin}/blog/${article.slug}` },
+        ])
+      );
+    }
+    if (seoSettings.enabled && seoSettings.schemaFaqAutoExtract) {
+      const faqItems = extractFaqItemsFromHtml(article.contentHtml);
+      if (faqItems.length > 0) {
+        graphNodes.push(buildFaqPageNode(faqItems));
+      }
+    }
+
     const relatedRows = await db
       .select()
       .from(blogPosts)
@@ -121,7 +180,17 @@ export function createPublicBlogRoutes() {
     const related = [...sameCategory, ...others].slice(0, 3);
 
     c.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
-    return c.json({ ok: true, article, related });
+    return c.json({
+      ok: true,
+      article,
+      related,
+      svgComponents,
+      hybridWidgets,
+      jsonLd:
+        graphNodes.length === 1
+          ? articleSchema
+          : { '@context': 'https://schema.org', '@graph': graphNodes },
+    });
   });
 
   return blog;

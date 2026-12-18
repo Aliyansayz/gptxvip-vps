@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { agentLabTopics, getAgentLabTopic } from '../devLushArea/agentLabsData';
 import AgentTopicPreview from '../devLushArea/components/AgentTopicPreview';
-import AgentLabsCatalog from '../devLushArea/components/AgentLabsCatalog';
 // Extension is pinned: a case-insensitive filesystem resolves the extension-less
 // specifier to the sibling `agenticRoleUseCases.ts` data module, which exports no
 // component. `allowImportingTsExtensions` is on in tsconfig for exactly this.
@@ -242,12 +241,9 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                 variant="default"
                 showPrototypesSubnav={true}
                 showAreaBadge={false}
-                onNavigateFinhub={onNavigateFinhub}
                 onNavigateCodeConcepts={onNavigateCodeConcepts}
                 onNavigateAgentWorkspace={onNavigateAgentWorkspace}
-                onNavigateAgents={navigateAgents}
                 onNavigateUseCases={navigateUseCases}
-                onNavigateProjectSurfaces={() => window.location.assign('/agents/templates')}
                 onNavigateBlogs={onNavigateBlogs}
                 onNavigateSoftware={onNavigateSoftware}
                 onBookDemo={onNavigateContact}
@@ -299,10 +295,10 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                                     <div className="mt-6 flex flex-wrap items-center gap-3">
                                         <button
                                             type="button"
-                                            onClick={() => window.location.assign('/agents/lab')}
+                                            onClick={() => window.location.assign('/catalog')}
                                             className="inline-flex min-h-11 items-center gap-3 rounded-[30px] bg-gradient-to-r from-[#5EEAD4] via-[#2DD4BF] to-[#38BDF8] px-4 py-2.5 text-xs font-bold text-[#0B131E] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B131E] motion-reduce:transform-none cursor-pointer"
                                         >
-                                            <span>Start an Agent Lab</span>
+                                            <span>Explore Prompt Catalog</span>
                                             <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0B131E] text-[10px] text-[#5EEAD4]">
                                                 ↗
                                             </span>
@@ -602,9 +598,6 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                     onOpenArticle={(roleId) => window.location.assign(getAgenticRoleHref(roleId) + '?mode=read')}
                 />
 
-                {/* ------------------------------------------------------- agent labs */}
-                <AgentLabsCatalog accent="soc" />
-
                 {/* ----------------------------------------------------------- proof */}
                 <QuotePanel
                     accent="soc"
@@ -612,7 +605,7 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                     headline={<>Stop reading about it.<br /><span className="text-slate-400">Run the thing.</span></>}
                     body="Every lesson here runs in your browser. Change an input, watch the model disagree with you, and keep the assumptions sitting next to the result."
                     highlights={['No signup', 'Production-grade logic', 'Source-linked']}
-                    primaryAction={{ label: 'Browse the agent catalog', onSelect: navigateAgents }}
+                    primaryAction={{ label: 'Browse Prompt Catalog', onSelect: () => window.location.assign('/catalog') }}
                     secondaryAction={{ label: 'Book a 30-min walkthrough', onSelect: () => (onNavigateContact ? onNavigateContact() : window.location.assign('/contact')) }}
                     quote="I had bookmarked a hundred articles on agent architecture and understood almost none of them. Three lessons in here and I could finally explain the loop to my own team without notes."
                     attribution="Anonymous"

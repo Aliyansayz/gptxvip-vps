@@ -1,0 +1,26 @@
+{
+  "name": "mcp-bridge",
+  "displayName": "GPTX.VIP MCP Streamable HTTP Bridge",
+  "version": "1.0.0",
+  "description": "JSON-RPC 2.0 Model Context Protocol endpoint (/mcp & /api/mcp) with scoped SHA-256 Bearer tokens for AI agents to author articles, SEO, SVG visuals, and Hybrid Widgets.",
+  "resourcesDirectory": "/plugins/mcp-bridge/resources",
+  "capabilities": [
+    "mcp-jsonrpc-2.0",
+    "scoped-bearer-tokens",
+    "soc2-audit-telemetry"
+  ],
+  "defaultSettings": {
+    "enabled": true,
+    "protocolVersion": "2025-03-26",
+    "requireActiveKey": true
+  },
+  "settingsSchema": [
+    {
+      "key": "requireActiveKey",
+      "label": "Require Active Scoped MCP Key",
+      "type": "boolean",
+      "description": "Enforce SHA-256 hashed gptx_mcp_* bearer token verification on every /mcp call.",
+      "defaultValue": true
+    }
+  ]
+}

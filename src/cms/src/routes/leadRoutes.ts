@@ -3,7 +3,11 @@ import { drizzle } from 'drizzle-orm/d1';
 import { z } from 'zod';
 import type { CmsWorkerEnv, CmsWorkerVariables } from '../env';
 import { contactLeads } from '../db/schema';
-import { sha256Base64Url } from '../auth/cryptoUtils';
+import {
+  extractClientIp,
+  hashClientIp,
+  recordSecurityAuditEvent,
+} from '../security/auditLogger';
 
 const createLeadSchema = z.object({
   name: z.string().trim().max(160).optional(),
@@ -50,11 +54,11 @@ export function createPublicLeadRoutes() {
 
     const nowIso = new Date().toISOString();
     const id = crypto.randomUUID();
-    const clientIp =
-      c.req.header('cf-connecting-ip') ??
-      c.req.header('x-forwarded-for') ??
-      '';
-    const ipHash = clientIp ? await sha256Base64Url(clientIp) : null;
+    const clientIp = extractClientIp(c.req.raw.headers);
+    const ipHash =
+      clientIp && clientIp !== 'unknown'
+        ? await hashClientIp(clientIp, c.env.SESSION_SECRET)
+        : null;
     const userAgent = (c.req.header('user-agent') ?? '').slice(0, 300) || null;
 
     const normalizedName =
@@ -95,6 +99,17 @@ export function createPublicLeadRoutes() {
       createdAt: nowIso,
       updatedAt: nowIso,
       contactedAt: null,
+    });
+
+    await recordSecurityAuditEvent(c, {
+      eventType: 'leads.submitted',
+      severity: 'info',
+      statusCode: 201,
+      details: {
+        leadId: id,
+        sourceVariant: data.sourceVariant ?? 'full',
+        priority: autoPriority,
+      },
     });
 
     // Optional server-side email forwarding via Web3Forms if configured in Worker secrets

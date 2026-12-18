@@ -1,0 +1,33 @@
+{
+  "pluginName": "interactive-svg-visuals",
+  "componentId": "agent-orchestration-pipeline",
+  "title": "Multi-Agent Orchestration & Guardrail Pipeline",
+  "description": "Interactive diagram illustrating how planner concurrency and verification depth affect end-to-end agent latency and reliability.",
+  "category": "architecture",
+  "viewBox": "0 0 600 260",
+  "caption": "Tune parallel worker count and verifier passes to inspect throughput vs. verification latency.",
+  "tags": ["agents", "orchestration", "architecture", "soc2"],
+  "controls": [
+    {
+      "id": "workers",
+      "label": "Parallel Workers",
+      "type": "slider",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 4,
+      "unit": "agents"
+    },
+    {
+      "id": "checks",
+      "label": "Guardrail Depth",
+      "type": "slider",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "defaultValue": 3,
+      "unit": "gates"
+    }
+  ],
+  "svgTemplate": "<rect x='0' y='0' width='600' height='260' rx='14' fill='#09090b' /><rect x='34' y='88' width='112' height='74' rx='12' fill='#18181b' stroke='#d8ff38' stroke-width='2' /><text x='90' y='120' text-anchor='middle' fill='#d8ff38' font-size='11' font-family='monospace' font-weight='700'>ROUTER</text><text x='90' y='140' text-anchor='middle' fill='#e4e4e7' font-size='10' font-family='monospace'>Fan-out ×{{workers}}</text><line x1='146' y1='125' x2='220' y2='75' stroke='#38bdf8' stroke-width='{{expr:round(1 + workers * 0.4)}}' /><line x1='146' y1='125' x2='220' y2='175' stroke='#38bdf8' stroke-width='{{expr:round(1 + workers * 0.4)}}' /><rect x='220' y='44' width='146' height='58' rx='10' fill='#18181b' stroke='#38bdf8' stroke-width='1.8' /><text x='293' y='70' text-anchor='middle' fill='#bae6fd' font-size='11' font-family='monospace' font-weight='700'>SANDBOX WORKERS</text><text x='293' y='88' text-anchor='middle' fill='#a1a1aa' font-size='10' font-family='monospace'>{{workers}} concurrent</text><rect x='220' y='144' width='146' height='58' rx='10' fill='#18181b' stroke='#a78bfa' stroke-width='1.8' /><text x='293' y='170' text-anchor='middle' fill='#ddd6fe' font-size='11' font-family='monospace' font-weight='700'>POLICY AUDIT</text><text x='293' y='188' text-anchor='middle' fill='#a1a1aa' font-size='10' font-family='monospace'>{{checks}} SOC 2 gates</text><line x1='366' y1='75' x2='436' y2='125' stroke='#10b981' stroke-width='2.4' /><line x1='366' y1='175' x2='436' y2='125' stroke='#10b981' stroke-width='2.4' /><rect x='436' y='84' width='130' height='82' rx='12' fill='#064e3b' stroke='#34d399' stroke-width='2' /><text x='501' y='114' text-anchor='middle' fill='#ecfdf5' font-size='11' font-family='monospace' font-weight='700'>VERIFIED</text><text x='501' y='134' text-anchor='middle' fill='#6ee7b7' font-size='10' font-family='monospace'>{{expr:round(120 / workers + checks * 18)}} ms</text><text x='501' y='152' text-anchor='middle' fill='#a7f3d0' font-size='10' font-family='monospace'>Pass {{expr:min(99, 84 + checks * 3)}}%</text><text x='300' y='236' text-anchor='middle' fill='#a1a1aa' font-size='11' font-family='monospace' font-weight='700'>Edge orchestration with deterministic guardrail checkpoints</text>"
+}

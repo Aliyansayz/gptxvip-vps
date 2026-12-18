@@ -1,11 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   ArrowUpRight,
+  Blocks,
   BookOpen,
   ExternalLink,
   History,
+  Image as ImageIcon,
   Inbox,
+  Layers,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -13,7 +16,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PenSquare,
+  Plug,
+  Search,
   ShieldCheck,
+  Sliders,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
@@ -26,7 +33,60 @@ import { AdminLoginGate } from './AdminLoginGate';
 import { AdminBlogPanel } from './AdminBlogPanel';
 import { AdminLeadsPanel } from './AdminLeadsPanel';
 
-type AdminTab = 'overview' | 'blog' | 'leads' | 'audit';
+const AdminMcpBridgePanel = React.lazy(() =>
+  import('./panels/AdminMcpBridgePanel').then((m) => ({
+    default: m.AdminMcpBridgePanel,
+  }))
+);
+const AdminPluginSettingsPanel = React.lazy(() =>
+  import('./panels/AdminPluginSettingsPanel').then((m) => ({
+    default: m.AdminPluginSettingsPanel,
+  }))
+);
+const AdminSeoStudioPanel = React.lazy(() =>
+  import('./panels/AdminSeoStudioPanel').then((m) => ({
+    default: m.AdminSeoStudioPanel,
+  }))
+);
+const AdminSvgPluginsPanel = React.lazy(() =>
+  import('./panels/AdminSvgPluginsPanel').then((m) => ({
+    default: m.AdminSvgPluginsPanel,
+  }))
+);
+const AdminHybridWidgetsPanel = React.lazy(() =>
+  import('./panels/AdminHybridWidgetsPanel').then((m) => ({
+    default: m.AdminHybridWidgetsPanel,
+  }))
+);
+const AdminCompliancePanel = React.lazy(() =>
+  import('./panels/AdminCompliancePanel').then((m) => ({
+    default: m.AdminCompliancePanel,
+  }))
+);
+const AdminMediaGalleryPanel = React.lazy(() =>
+  import('./panels/AdminMediaGalleryPanel').then((m) => ({
+    default: m.AdminMediaGalleryPanel,
+  }))
+);
+const AdminPromptCatalogPanel = React.lazy(() =>
+  import('./panels/AdminPromptCatalogPanel').then((m) => ({
+    default: m.AdminPromptCatalogPanel,
+  }))
+);
+
+type AdminTab =
+  | 'overview'
+  | 'blog'
+  | 'media-gallery'
+  | 'prompt-catalog'
+  | 'leads'
+  | 'mcp'
+  | 'plugins'
+  | 'seo'
+  | 'svg-visuals'
+  | 'hybrid-widgets'
+  | 'compliance'
+  | 'audit';
 
 export const AdminDashboardApp: React.FC = () => {
   const [authLoading, setAuthLoading] = useState(true);
@@ -113,10 +173,60 @@ export const AdminDashboardApp: React.FC = () => {
       badge: overview?.blog.total,
     },
     {
+      id: 'media-gallery',
+      label: 'R2 Media Gallery',
+      icon: ImageIcon,
+      badge: overview?.platform?.mediaAssets,
+    },
+    {
+      id: 'prompt-catalog',
+      label: 'Prompt Catalog',
+      icon: Layers,
+      badge: overview?.platform?.catalogPrompts,
+    },
+    {
       id: 'leads',
       label: 'Contact Leads',
       icon: Inbox,
       badge: overview?.leads.newCount,
+    },
+    {
+      id: 'mcp',
+      label: 'MCP Bridge',
+      icon: Plug,
+      badge: overview?.platform?.mcpKeys,
+    },
+    {
+      id: 'plugins',
+      label: 'Plugin Settings',
+      icon: Sliders,
+      badge: overview?.platform?.plugins,
+    },
+    {
+      id: 'seo',
+      label: 'SEO Settings',
+      icon: Search,
+      badge: overview?.platform?.unresolved404s,
+    },
+    {
+      id: 'svg-visuals',
+      label: 'SVG Visuals',
+      icon: Sparkles,
+      badge: overview?.platform?.svgVisuals,
+    },
+    {
+      id: 'hybrid-widgets',
+      label: 'Hybrid Widgets',
+      icon: Blocks,
+      badge: overview?.platform?.hybridWidgets,
+    },
+    {
+      id: 'compliance',
+      label: 'SOC 2 & GDPR',
+      icon: ShieldCheck,
+      badge:
+        (overview?.platform?.pendingDsarRequests ?? 0) +
+        (overview?.platform?.pendingNdaRequests ?? 0),
     },
     { id: 'audit', label: 'Audit Log', icon: History },
   ];
@@ -340,6 +450,93 @@ export const AdminDashboardApp: React.FC = () => {
                 />
               </div>
 
+              {/* Platform Extensions & Compliance Bento Row */}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                {(
+                  [
+                    {
+                      tab: 'mcp' as AdminTab,
+                      label: 'MCP Keys',
+                      value: overview?.platform?.mcpKeys ?? 0,
+                      sub: 'JSON-RPC 2.0',
+                      icon: Plug,
+                    },
+                    {
+                      tab: 'plugins' as AdminTab,
+                      label: 'Plugins',
+                      value: overview?.platform?.plugins ?? 0,
+                      sub: 'Runtime Config',
+                      icon: Sliders,
+                    },
+                    {
+                      tab: 'seo' as AdminTab,
+                      label: 'SEO Redirects',
+                      value: overview?.platform?.redirects ?? 0,
+                      sub: `${overview?.platform?.unresolved404s ?? 0} 404 logs`,
+                      icon: Search,
+                    },
+                    {
+                      tab: 'svg-visuals' as AdminTab,
+                      label: 'SVG Visuals',
+                      value: overview?.platform?.svgVisuals ?? 0,
+                      sub: 'Interactive SVGs',
+                      icon: Sparkles,
+                    },
+                    {
+                      tab: 'hybrid-widgets' as AdminTab,
+                      label: 'Hybrid Widgets',
+                      value: overview?.platform?.hybridWidgets ?? 0,
+                      sub: 'KaTeX & Labs',
+                      icon: Blocks,
+                    },
+                    {
+                      tab: 'media-gallery' as AdminTab,
+                      label: 'R2 Media Gallery',
+                      value: overview?.platform?.mediaAssets ?? 0,
+                      sub: 'Cloudflare R2 + WebP',
+                      icon: ImageIcon,
+                    },
+                    {
+                      tab: 'prompt-catalog' as AdminTab,
+                      label: 'Prompt Catalog',
+                      value: overview?.platform?.catalogPrompts ?? 0,
+                      sub: `${overview?.platform?.promptCategories ?? 0} categories (/catalog)`,
+                      icon: Layers,
+                    },
+                    {
+                      tab: 'compliance' as AdminTab,
+                      label: 'Open DSAR / NDA',
+                      value:
+                        (overview?.platform?.pendingDsarRequests ?? 0) +
+                        (overview?.platform?.pendingNdaRequests ?? 0),
+                      sub: `${overview?.platform?.securityEventsLast24h ?? 0} sec events (24h)`,
+                      icon: ShieldCheck,
+                    },
+                  ] as const
+                ).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.tab}
+                      type="button"
+                      onClick={() => setActiveTab(item.tab)}
+                      className="group rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-left transition-colors hover:border-[#d8ff38]/60 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        <span>{item.label}</span>
+                        <Icon className="h-3.5 w-3.5 text-[#d8ff38]" />
+                      </div>
+                      <div className="mt-1.5 font-display text-2xl font-extrabold text-white tabular-nums">
+                        {item.value}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-zinc-500 group-hover:text-zinc-300">
+                        {item.sub} →
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Recent Leads & Recent Articles Split */}
               <div className="grid gap-6 lg:grid-cols-2">
                 <section className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 space-y-4">
@@ -456,6 +653,24 @@ export const AdminDashboardApp: React.FC = () => {
           {activeTab === 'leads' && (
             <AdminLeadsPanel onLeadsChanged={() => void refreshOverview()} />
           )}
+
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-16 text-xs text-zinc-400">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d8ff38]" />
+                Loading studio module…
+              </div>
+            }
+          >
+            {activeTab === 'mcp' && <AdminMcpBridgePanel />}
+            {activeTab === 'media-gallery' && <AdminMediaGalleryPanel />}
+            {activeTab === 'prompt-catalog' && <AdminPromptCatalogPanel />}
+            {activeTab === 'plugins' && <AdminPluginSettingsPanel />}
+            {activeTab === 'seo' && <AdminSeoStudioPanel />}
+            {activeTab === 'svg-visuals' && <AdminSvgPluginsPanel />}
+            {activeTab === 'hybrid-widgets' && <AdminHybridWidgetsPanel />}
+            {activeTab === 'compliance' && <AdminCompliancePanel />}
+          </Suspense>
 
           {activeTab === 'audit' && (
             <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-6 space-y-4">

@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { createCmsApp } from './index';
 import type { CmsWorkerEnv } from './env';
+import { resetInMemoryRateLimiter } from './middleware/rateLimiter';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const migrationSql = readFileSync(
-  join(__dirname, '../migrations/0001_initial_cms.sql'),
-  'utf8'
-);
+const migrationsDir = join(__dirname, '../migrations');
+const migrationSql = readdirSync(migrationsDir)
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .map((f) => readFileSync(join(migrationsDir, f), 'utf8'))
+  .join('\n');
 
 /**
  * Minimal in-memory Cloudflare D1 shim backed by Node 22's built-in `node:sqlite`,
@@ -96,6 +99,7 @@ function createMockD1(): D1Database {
 }
 
 function createTestEnv(): CmsWorkerEnv {
+  resetInMemoryRateLimiter();
   return {
     ENVIRONMENT: 'test',
     APP_ORIGIN: 'http://localhost:3000',

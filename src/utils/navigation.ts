@@ -4,8 +4,9 @@
  * The application has separate entry surfaces selected by main.tsx:
  * - /admin -> AdminDashboardApp (CMS Studio & Lead Generation Inbox)
  * - /blog -> BlogApp (Cloudflare D1 backed Medium-style publication)
+ * - /catalog -> PromptCatalogApp (AI Photo Editing Prompt Libraries on D1 + R2)
+ * - /legal, /privacy, /terms, /security, /data -> LegalComplianceHubApp
  * - /blogs -> BlogsView (legacy static engineering deep dives)
- * - /agents (including /agents/lab) -> Agent catalog
  * - /alternate-landing -> AlternateLandingPage
  * - /guide -> Guide catalog & handbooks
  * - /contact -> dedicated contact route inside the main App
@@ -37,15 +38,23 @@ export function getAppRoot(path: string): string {
 
   if (isWithin("/admin")) return "/admin";
   if (isWithin("/blog")) return "/blog";
+  if (isWithin("/catalog")) return "/catalog";
+  if (
+    isWithin("/legal") ||
+    isWithin("/privacy") ||
+    isWithin("/terms") ||
+    isWithin("/security") ||
+    isWithin("/data")
+  ) {
+    return "/legal";
+  }
   if (isWithin("/guide")) return "/guide";
   if (isWithin("/alternate-landing")) return "/alternate-landing";
   // Named so `smartNavigate` can soft-navigate between /contact and the other
   // surfaces that live in the same React tree; the renderer is still the default.
   if (isWithin("/contact")) return "/contact";
   if (isWithin("/blogs")) return "/blogs";
-  if (isWithin("/agents") || isWithin("/agent")) return "/agents";
   if (isWithin("/profile")) return "/profile";
-  if (isWithin("/finhub")) return "/finhub";
   return "/"; // default root
 }
 

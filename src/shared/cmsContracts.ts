@@ -13,7 +13,11 @@ export interface AdminAuthMeResponse {
   user: AdminSessionUser | null;
 }
 
-export type BlogPostStatus = 'draft' | 'published' | 'archived';
+export type BlogPostStatus = 'draft' | 'scheduled' | 'published' | 'archived';
+
+export type BlogArticleSchemaType = 'Article' | 'TechArticle' | 'BlogPosting' | 'NewsArticle';
+
+export type BlogArticleTwitterCard = 'summary' | 'summary_large_image';
 
 export interface BlogArticleDto {
   id: string;
@@ -37,6 +41,18 @@ export interface BlogArticleDto {
   seoTitle: string | null;
   seoDescription: string | null;
   canonicalUrl: string | null;
+  seoFocusKeyword?: string | null;
+  seoTags?: string[];
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImageUrl?: string | null;
+  twitterCard?: BlogArticleTwitterCard;
+  robots?: string;
+  schemaType?: BlogArticleSchemaType;
+  seoScore?: number;
+  embeddedSvgIds?: string[];
+  embeddedWidgetIds?: string[];
+  scheduledAt?: string | null;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -58,9 +74,18 @@ export interface BlogArticleInput {
   authorBio?: string | null;
   status?: BlogPostStatus;
   featured?: boolean;
+  scheduledAt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
   canonicalUrl?: string | null;
+  seoFocusKeyword?: string | null;
+  seoTags?: string[];
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImageUrl?: string | null;
+  twitterCard?: BlogArticleTwitterCard;
+  robots?: string;
+  schemaType?: BlogArticleSchemaType;
 }
 
 export type LeadStatus =
@@ -125,6 +150,7 @@ export interface AdminOverviewStatsDto {
   blog: {
     total: number;
     published: number;
+    scheduled?: number;
     drafts: number;
     archived: number;
   };
@@ -135,6 +161,20 @@ export interface AdminOverviewStatsDto {
     qualifiedCount: number;
     wonCount: number;
     last7Days: number;
+  };
+  platform?: {
+    plugins: number;
+    svgVisuals: number;
+    hybridWidgets: number;
+    mcpKeys: number;
+    redirects: number;
+    unresolved404s: number;
+    pendingNdaRequests: number;
+    pendingDsarRequests: number;
+    securityEventsLast24h: number;
+    mediaAssets?: number;
+    promptCategories?: number;
+    catalogPrompts?: number;
   };
   recentLeads: ContactLeadDto[];
   recentPosts: BlogArticleDto[];

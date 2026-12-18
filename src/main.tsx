@@ -20,14 +20,21 @@ const BlogsView = lazy(() =>
     default: module.BlogsView,
   })),
 );
-const AgentCatalogApp = lazy(
-  () => import("./devLushArea/agentMarketplace/App"),
+const PromptCatalogApp = lazy(() =>
+  import("./catalog/PromptCatalogApp").then((module) => ({
+    default: module.PromptCatalogApp,
+  })),
 );
 const DesignSystemBoard = lazy(() => import("../ui_docs/DesignSystemBoard"));
 const AlternateLandingPage = lazy(
   () => import("./alternateLandingPage/AlternateLandingPage"),
 );
 const GuideApp = lazy(() => import("../guide/App"));
+const LegalComplianceHubApp = lazy(() =>
+  import("./legal/LegalComplianceHubApp").then((module) => ({
+    default: module.LegalComplianceHubApp,
+  })),
+);
 
 const RouteLoading = ({ dark = false }: { dark?: boolean }) => (
   <div
@@ -50,16 +57,6 @@ if (canonicalGuidePath !== path) {
   window.history.replaceState(window.history.state, "", `${path}${window.location.search}${window.location.hash}`);
 }
 
-// Keep the retired singular URL working while the catalog uses `/agents`.
-if (path === "/agent" || path.startsWith("/agent/")) {
-  path = path.replace(/^\/agent(?=\/|$)/, "/agents");
-  window.history.replaceState(
-    {},
-    "",
-    `${path}${window.location.search}${window.location.hash}`,
-  );
-}
-
 const appRoot = getAppRoot(path);
 
 if (appRoot === "/admin") {
@@ -78,6 +75,22 @@ if (appRoot === "/admin") {
       </Suspense>
     </StrictMode>,
   );
+} else if (appRoot === "/catalog") {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Suspense fallback={<RouteLoading />}>
+        <PromptCatalogApp />
+      </Suspense>
+    </StrictMode>,
+  );
+} else if (appRoot === "/legal") {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Suspense fallback={<RouteLoading dark />}>
+        <LegalComplianceHubApp />
+      </Suspense>
+    </StrictMode>,
+  );
 } else if (appRoot === "/guide") {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
@@ -93,16 +106,6 @@ if (appRoot === "/admin") {
     <StrictMode>
       <Suspense fallback={<RouteLoading />}>
         <BlogsView />
-      </Suspense>
-    </StrictMode>,
-  );
-} else if (appRoot === "/agents") {
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <Suspense fallback={<RouteLoading />}>
-        <BrowserRouter basename="/agents">
-          <AgentCatalogApp />
-        </BrowserRouter>
       </Suspense>
     </StrictMode>,
   );

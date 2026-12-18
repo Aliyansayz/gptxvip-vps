@@ -1,4 +1,5 @@
 import React from 'react';
+import { openConsentManager } from '../legal/ConsentService';
 
 export interface FooterProps {
     onNavigateFinhub?: () => void;
@@ -239,17 +240,16 @@ export const Footer: React.FC<FooterProps> = ({
                         <a href="/contact">Contact</a>
                     </div>
                     <div>
-                        <h4>Social</h4>
+                        <h4>Resources</h4>
                         <a href="mailto:hello@gptx.vip">Email ↗</a>
+                        <a href="/catalog">Prompt Catalog ↗</a>
                         <a href="/resources/usecases">Case Studies ↗</a>
                         <a href="/guide">Field Guides ↗</a>
-                        <a href="/agents">Agent Catalog ↗</a>
                     </div>
                     <div>
                         <h4>Explore</h4>
                         <a href="/ui-ux">Typography &amp; UI Cheatsheet ↗</a>
-                        <button type="button" onClick={onNavigateDevLush}>Agent Labs</button>
-                        <button type="button" onClick={onNavigateProjectSurfaces}>UI/UX Surfaces</button>
+                        <a href="/catalog">AI Prompt Libraries ↗</a>
                         <button type="button" onClick={onNavigateUseCases}>Case Studies</button>
                         <a href="https://remove.gptx.vip" target="_blank" rel="noopener noreferrer">Remove Watermark ↗</a>
                         <button type="button" onClick={onNavigateBlogs}>Journal</button>
@@ -262,7 +262,13 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="blvd-footer-legal">
                 <span>© {new Date().getFullYear()} GPTX.VIP. Made with intention.</span>
                 <span>
-                    <a href="/contact">Privacy</a> &nbsp; · &nbsp; <a href="/contact">Terms</a>
+                    <a href="/privacy">Privacy</a> &nbsp; · &nbsp;{' '}
+                    <a href="/terms">Terms</a> &nbsp; · &nbsp;{' '}
+                    <a href="/security">Trust &amp; SOC 2</a> &nbsp; · &nbsp;{' '}
+                    <a href="/data">GDPR Rights</a> &nbsp; · &nbsp;{' '}
+                    <button type="button" onClick={() => openConsentManager()}>
+                        Cookie Settings
+                    </button>
                 </span>
                 <button type="button" onClick={scrollToTop}>Back to top ↑</button>
             </div>

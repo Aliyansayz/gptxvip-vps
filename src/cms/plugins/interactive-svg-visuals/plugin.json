@@ -1,0 +1,13 @@
+{
+  "name": "interactive-svg-visuals",
+  "displayName": "Interactive SVG Visual Components",
+  "version": "1.0.0",
+  "description": "Create, store, and embed reactive parameter-driven SVG visual components by string ID inside GPTX.VIP CMS articles or via MCP agents.",
+  "resourcesDirectory": "/plugins/interactive-svg-visuals/resources",
+  "capabilities": [
+    "svg-component-registry",
+    "article-shortcode-embed",
+    "mcp-bridge-authoring",
+    "xss-safe-expression-binding"
+  ]
+}

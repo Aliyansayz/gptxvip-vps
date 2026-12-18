@@ -11,6 +11,7 @@ import {
   serializeCookie,
   sha256Base64Url,
 } from './cryptoUtils';
+import { recordSecurityAuditEvent } from '../security/auditLogger';
 
 export const ADMIN_SESSION_COOKIE_NAME = 'gptxvip_admin_sid';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
@@ -159,6 +160,13 @@ export function createAdminAuthRoutes() {
       (await constantTimeEqual(accessKey, configuredKey));
 
     if (!emailAllowed || !keyValid) {
+      await recordSecurityAuditEvent(c, {
+        eventType: 'auth.admin_login_failed',
+        severity: 'warn',
+        actorRole: 'anonymous',
+        statusCode: 401,
+        details: { emailAllowed, keyValid: false },
+      });
       return c.json(
         { ok: false, error: 'Invalid admin email or passkey.' },
         401
@@ -228,6 +236,15 @@ export function createAdminAuthRoutes() {
         createdAt: nowIso,
       })
       .catch(() => {});
+
+    await recordSecurityAuditEvent(c, {
+      eventType: 'auth.admin_login_success',
+      severity: 'info',
+      actorUserId: userId,
+      actorRole: 'admin',
+      statusCode: 200,
+      details: { method: 'email_passkey' },
+    });
 
     const secure = isHttpsOrigin(c.req.url, c.env.APP_ORIGIN);
     c.header(

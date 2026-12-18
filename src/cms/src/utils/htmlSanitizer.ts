@@ -1,22 +1,37 @@
+import type {
+  BlogArticleDto,
+  BlogArticleSchemaType,
+  BlogArticleTwitterCard,
+  BlogPostStatus,
+} from '../../../shared/cmsContracts';
+import {
+  extractEmbeddedSvgIds,
+  listHybridWidgetShortcodes,
+  sanitizeCmsHtml,
+} from '../../../shared/cmsPluginContracts';
+
 /**
  * Lightweight Worker-safe HTML sanitizer for WYSIWYG blog articles.
  * Removes executable tags, inline event handlers, and javascript:/data: URLs
- * while preserving rich editorial markup (headings, lists, quotes, code, images, links).
+ * while preserving rich editorial markup, SVG visual shortcodes, and Hybrid Widget wrappers.
  */
 export function sanitizeArticleHtml(rawHtml: string): string {
-  if (!rawHtml) return '';
+  return sanitizeCmsHtml(rawHtml);
+}
 
-  return rawHtml
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<(iframe|object|embed|form|input|button|textarea|meta|link|base)[^>]*>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<(iframe|object|embed|form|input|button|textarea|meta|link|base)[^>]*\/?>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(
-      /(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:(?!image\/(?:png|jpeg|jpg|webp|gif|avif);base64,))[^"']*\2/gi,
-      '$1="#"'
-    )
-    .trim();
+function parseJsonStringArray(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter(
+        (t): t is string => typeof t === 'string' && t.trim().length > 0
+      );
+    }
+  } catch {
+    // ignore malformed json
+  }
+  return [];
 }
 
 export function serializeBlogRow(row: {
@@ -41,19 +56,45 @@ export function serializeBlogRow(row: {
   seoTitle: string | null;
   seoDescription: string | null;
   canonicalUrl: string | null;
+  scheduledAt?: string | null;
+  seoFocusKeyword?: string | null;
+  seoTagsJson?: string | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImageUrl?: string | null;
+  twitterCard?: string | null;
+  robots?: string | null;
+  schemaType?: string | null;
+  seoScore?: number | null;
+  embeddedSvgIdsJson?: string | null;
+  embeddedWidgetIdsJson?: string | null;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
-}) {
-  let tags: string[] = [];
-  try {
-    const parsed = JSON.parse(row.tagsJson);
-    if (Array.isArray(parsed)) {
-      tags = parsed.filter((t): t is string => typeof t === 'string' && t.trim().length > 0);
-    }
-  } catch {
-    tags = [];
-  }
+}): BlogArticleDto {
+  const tags = parseJsonStringArray(row.tagsJson);
+  const seoTags = parseJsonStringArray(row.seoTagsJson);
+  const storedSvgIds = parseJsonStringArray(row.embeddedSvgIdsJson);
+  const storedWidgetIds = parseJsonStringArray(row.embeddedWidgetIdsJson);
+
+  const embeddedSvgIds =
+    storedSvgIds.length > 0
+      ? storedSvgIds
+      : extractEmbeddedSvgIds(row.contentHtml);
+  const embeddedWidgetIds =
+    storedWidgetIds.length > 0
+      ? storedWidgetIds
+      : listHybridWidgetShortcodes(row.contentHtml);
+
+  const schemaType: BlogArticleSchemaType =
+    row.schemaType === 'Article' ||
+    row.schemaType === 'BlogPosting' ||
+    row.schemaType === 'NewsArticle'
+      ? row.schemaType
+      : 'TechArticle';
+
+  const twitterCard: BlogArticleTwitterCard =
+    row.twitterCard === 'summary' ? 'summary' : 'summary_large_image';
 
   return {
     id: row.id,
@@ -70,13 +111,25 @@ export function serializeBlogRow(row: {
     authorName: row.authorName,
     authorAvatarUrl: row.authorAvatarUrl,
     authorBio: row.authorBio,
-    status: row.status as 'draft' | 'published' | 'archived',
+    status: row.status as BlogPostStatus,
     featured: row.featured === 1,
     readingTimeMinutes: row.readingTimeMinutes,
     wordCount: row.wordCount,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     canonicalUrl: row.canonicalUrl,
+    scheduledAt: row.scheduledAt ?? null,
+    seoFocusKeyword: row.seoFocusKeyword ?? '',
+    seoTags,
+    ogTitle: row.ogTitle ?? null,
+    ogDescription: row.ogDescription ?? null,
+    ogImageUrl: row.ogImageUrl ?? null,
+    twitterCard,
+    robots: row.robots || 'index, follow',
+    schemaType,
+    seoScore: typeof row.seoScore === 'number' ? row.seoScore : 0,
+    embeddedSvgIds,
+    embeddedWidgetIds,
     publishedAt: row.publishedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
