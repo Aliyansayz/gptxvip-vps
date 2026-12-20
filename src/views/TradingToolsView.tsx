@@ -14,6 +14,9 @@ const LeverageStoreV2 = lazy(() => import('../finhub/tools/leverage_version_2/st
 const LeverageLabV3 = lazy(() => import('../finhub/tools/leverage_version_3/components/TradingToolsLab').then(m => ({ default: m.TradingToolsLab })));
 const LeverageStoreV3 = lazy(() => import('../finhub/tools/leverage_version_3/stores/indicators_store').then(m => ({ default: m.IndicatorsStoreProvider })));
 
+const LeverageLabV4 = lazy(() => import('../finhub/tools/leverage_version_4/components/TradingToolsLab').then(m => ({ default: m.TradingToolsLab })));
+const LeverageStoreV4 = lazy(() => import('../finhub/tools/leverage_version_4/stores/indicators_store').then(m => ({ default: m.IndicatorsStoreProvider })));
+
 const LeverageLiveStarterLab = lazy(() => import('../finhub/tools/leverage_version_live_starter/components/TradingToolsLab').then(m => ({ default: m.TradingToolsLab })));
 const LeverageLiveStarterStore = lazy(() => import('../finhub/tools/leverage_version_live_starter/stores/indicators_store').then(m => ({ default: m.IndicatorsStoreProvider })));
 
@@ -28,6 +31,7 @@ const toolLabels: Record<string, string> = {
   'leverage-view': 'Leverage Trading Version 1',
   'leverage-view-v2': 'Leverage Trading Version 2',
   'leverage-view-v3': 'Leverage Trading Version 3',
+  'leverage-view-v4': 'Leverage Trading Version 4',
   'leverage-view-live-starter': 'Leverage Version Live Starter',
 };
 
@@ -39,7 +43,7 @@ const LoadingFallback: React.FC<{ label: string }> = ({ label }) => (
 );
 
 export const TradingToolsView: React.FC<TradingToolsViewProps> = ({ activeSubTab, isArchive = false, onSelectSubTab }) => {
-  const [internalSubTab, setInternalSubTab] = React.useState(activeSubTab || 'leverage-view-v3');
+  const [internalSubTab, setInternalSubTab] = React.useState(activeSubTab || 'leverage-view-v4');
 
   React.useEffect(() => {
     if (activeSubTab) setInternalSubTab(activeSubTab);
@@ -53,6 +57,7 @@ export const TradingToolsView: React.FC<TradingToolsViewProps> = ({ activeSubTab
 
   const activeLab = 
     effectiveSubTab === 'leverage-view-live-starter' ? 'leverage-live-starter' :
+    effectiveSubTab === 'leverage-view-v4' ? 'leverage-v4' :
     effectiveSubTab === 'leverage-view-v3' ? 'leverage-v3' : 
     effectiveSubTab === 'leverage-view-v2' ? 'leverage-v2' : 
     effectiveSubTab === 'leverage-view' ? 'leverage' : 
@@ -64,10 +69,10 @@ export const TradingToolsView: React.FC<TradingToolsViewProps> = ({ activeSubTab
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="w-full h-full p-4 md:p-8 relative"
+      className="w-full h-full p-3 md:p-5 relative"
     >
-      <div className="z-10 max-w-[1800px] mx-auto w-full h-full flex flex-col relative pb-12">
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white/80 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <div className="z-10 max-w-[1800px] mx-auto w-full h-full flex flex-col relative pb-4">
+        <header className="mb-3 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white/80 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
               {isArchive ? 'Archived tool' : 'Trading workspace'}
@@ -85,28 +90,29 @@ export const TradingToolsView: React.FC<TradingToolsViewProps> = ({ activeSubTab
         </header>
 
         {/* Quick Version Navigation Pills - Fitts's & Hick's Law */}
-        <nav aria-label="Trading tool versions" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/30 p-2">
+        <nav aria-label="Trading tool versions" className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/30 p-1.5">
           <button
             type="button"
-            onClick={() => switchSubTab('leverage-view-v3')}
+            onClick={() => switchSubTab('leverage-view-v4')}
             className={`flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-              effectiveSubTab === 'leverage-view-v3'
+              effectiveSubTab === 'leverage-view-v4'
                 ? 'bg-emerald-600 text-white shadow-sm'
                 : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700'
             }`}
           >
-            <span>Leverage v3</span>
+            <span>Leverage v4</span>
             <span className="rounded-full bg-emerald-400/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-white">Latest</span>
           </button>
 
           {/* Progressive Disclosure: Earlier Versions Drawer (Hick's Law) */}
           <details className="group flex-1">
             <summary className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3.5 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 select-none">
-              <span>Earlier Versions (v1, v2, starter)</span>
+              <span>Earlier Versions (v3, v2, v1, starter)</span>
               <span className="text-[10px] text-zinc-400 transition-transform group-open:rotate-180">▼</span>
             </summary>
             <div className="mt-2 flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               {[
+                { id: 'leverage-view-v3', label: 'Leverage v3' },
                 { id: 'leverage-view-v2', label: 'Leverage v2' },
                 { id: 'leverage-view', label: 'Leverage v1' },
                 { id: 'leverage-view-live-starter', label: 'Live Starter' },
@@ -145,6 +151,10 @@ export const TradingToolsView: React.FC<TradingToolsViewProps> = ({ activeSubTab
                 <LeverageLiveStarterStore>
                   <LeverageLiveStarterLab />
                 </LeverageLiveStarterStore>
+              ) : activeLab === 'leverage-v4' ? (
+                <LeverageStoreV4>
+                  <LeverageLabV4 />
+                </LeverageStoreV4>
               ) : activeLab === 'leverage-v3' ? (
                 <LeverageStoreV3>
                   <LeverageLabV3 />

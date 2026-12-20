@@ -22,8 +22,76 @@ export function hydrateHybridWidgetMath(root: HTMLElement | null): void {
   });
 }
 
+const copyResetTimers = new WeakMap<HTMLButtonElement, number>();
+
+function copyTextFallback(text: string): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-9999px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(() => copyTextFallback(text));
+  }
+  return Promise.resolve(copyTextFallback(text));
+}
+
+/**
+ * Resolves the text a copy button should place on the clipboard:
+ *   - `data-hybrid-copy="true"` or empty: nearest `[data-hybrid-copy-source]`
+ *     inside the closest `<figure>` / scope / widget root.
+ *   - `data-hybrid-copy="#id"` / `".class"` / `"[attr]"`: selector within scope/root.
+ *   - anything else: literal text to copy.
+ */
+function resolveHybridCopyText(
+  button: HTMLButtonElement,
+  root: HTMLElement
+): string {
+  const raw = (button.getAttribute('data-hybrid-copy') || '').trim();
+  const isSelector = /^[#.[]/.test(raw);
+  if (raw && raw !== 'true' && !isSelector) {
+    return raw;
+  }
+  const scope =
+    button.closest<HTMLElement>('figure, [data-hybrid-copy-scope]') ?? root;
+  let source: HTMLElement | null = null;
+  if (isSelector) {
+    try {
+      source =
+        scope.querySelector<HTMLElement>(raw) ??
+        root.querySelector<HTMLElement>(raw);
+    } catch {
+      source = null;
+    }
+  }
+  if (!source) {
+    source =
+      scope.querySelector<HTMLElement>('[data-hybrid-copy-source]') ??
+      root.querySelector<HTMLElement>('[data-hybrid-copy-source]');
+  }
+  return (source?.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
 /**
  * Handles interactive clicks inside a rendered Hybrid Widget:
+ *   0. Copy-to-clipboard buttons (`data-hybrid-copy`) with `[data-hybrid-copy-source]`
  *   1. Checklist toggle buttons (`data-hybrid-toggle="true"`) + counter (`[data-hybrid-count]`)
  *   2. Lab / Experiment tabs (`data-exp-tab`) switching panels (`data-exp-panel`)
  *   3. Visual SVG Multiple-Choice Quiz options (`data-quiz-option`) + feedback + reset (`data-quiz-reset`)
@@ -33,6 +101,32 @@ export function handleHybridWidgetInteraction(
   root: HTMLElement | null
 ): void {
   if (!target || !root || !root.contains(target)) return;
+
+  // 0. Copy-to-Clipboard Buttons
+  const copyBtn = target.closest<HTMLButtonElement>('[data-hybrid-copy]');
+  if (copyBtn && root.contains(copyBtn)) {
+    const text = resolveHybridCopyText(copyBtn, root);
+    if (!text) return;
+    const label =
+      copyBtn.querySelector<HTMLElement>('[data-hybrid-copy-label]') ?? copyBtn;
+    const originalLabel = label.textContent ?? '';
+    void copyTextToClipboard(text).then((ok) => {
+      if (!ok) return;
+      label.textContent = 'Copied!';
+      copyBtn.setAttribute('aria-pressed', 'true');
+      copyBtn.classList.add('is-copied');
+      const existing = copyResetTimers.get(copyBtn);
+      if (existing) window.clearTimeout(existing);
+      const timer = window.setTimeout(() => {
+        label.textContent = originalLabel;
+        copyBtn.setAttribute('aria-pressed', 'false');
+        copyBtn.classList.remove('is-copied');
+        copyResetTimers.delete(copyBtn);
+      }, 1800);
+      copyResetTimers.set(copyBtn, timer);
+    });
+    return;
+  }
 
   // 1. Interactive Checklist Toggles
   const toggleBtn = target.closest<HTMLButtonElement>('[data-hybrid-toggle="true"]');

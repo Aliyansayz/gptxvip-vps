@@ -274,13 +274,15 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
 
         {/* Main Content */}
         <main className={`relative flex-1 bg-white dark:bg-zinc-950 transition-colors duration-300 scroll-smooth scroll-pt-20 ${isLearningTab ? "flex min-h-0 flex-col overflow-hidden" : "overflow-y-auto"}`}>
-          <DotNavigation
-            sections={
-              sidebarItems.find((item) => item.id === activeTab)?.subItems || []
-            }
-            activeSection={activeSubTab}
-            onSectionChange={(id) => handleSubItemClick(activeTab, id)}
-          />
+          {activeTab !== "trading-tools" && activeTab !== "archive-tools" && (
+            <DotNavigation
+              sections={
+                sidebarItems.find((item) => item.id === activeTab)?.subItems || []
+              }
+              activeSection={activeSubTab}
+              onSectionChange={(id) => handleSubItemClick(activeTab, id)}
+            />
+          )}
           <div className={
             activeTab === "home" || activeTab === "dev-labs-workspace"
               ? "w-full h-full overflow-hidden"

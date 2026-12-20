@@ -448,6 +448,7 @@ export const sidebarItems = [
     label: "Trading Tools Lab",
     icon: Target,
     subItems: [
+       { id: "leverage-view-v4", label: "Leverage Trading Version 4" },
        { id: "leverage-view-v3", label: "Leverage Trading Version 3" },
        { id: "leverage-view-live-starter", label: "Leverage Version Live Starter" }
     ]

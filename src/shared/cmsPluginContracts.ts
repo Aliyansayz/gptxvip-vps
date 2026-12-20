@@ -849,7 +849,8 @@ const HYBRID_ALLOWED_TAGS = new Set([
 const HYBRID_ALLOWED_ATTRS = new Set([
   'class', 'id', 'role', 'title', 'open', 'aria-label', 'aria-labelledby', 'aria-hidden',
   'aria-pressed', 'aria-expanded', 'tabindex', 'type', 'data-hybrid-toggle',
-  'data-hybrid-count', 'data-hybrid-widget', 'data-token', 'data-latex',
+  'data-hybrid-count', 'data-hybrid-copy', 'data-hybrid-copy-source',
+  'data-hybrid-copy-label', 'data-hybrid-widget', 'data-token', 'data-latex',
   'data-display-mode', 'data-quiz-widget', 'data-quiz-option', 'data-quiz-correct',
   'data-quiz-explanation', 'data-quiz-feedback', 'data-quiz-reset', 'data-exp-group',
   'data-exp-tab', 'data-exp-panel', 'style', 'src', 'alt', 'loading', 'decoding',
