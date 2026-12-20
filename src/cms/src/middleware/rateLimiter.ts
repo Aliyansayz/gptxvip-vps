@@ -211,9 +211,21 @@ export const RATE_LIMIT_TIERS = {
     windowSeconds: 60 * 60,
     keyBy: 'ip',
   },
+  gdprExport: {
+    tier: 'gdpr_export',
+    maxRequests: 5,
+    windowSeconds: 60 * 60,
+    keyBy: 'user_or_ip',
+  },
+  gdprDelete: {
+    tier: 'gdpr_delete',
+    maxRequests: 3,
+    windowSeconds: 60 * 60,
+    keyBy: 'user_or_ip',
+  },
   mcpApi: {
     tier: 'mcp_api',
-    maxRequests: 120,
+    maxRequests: 60,
     windowSeconds: 60,
     keyBy: 'ip',
   },

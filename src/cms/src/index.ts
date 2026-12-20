@@ -70,6 +70,10 @@ export function createCmsApp() {
   // Tiered cybersecurity rate limits (D1-backed distributed counters)
   app.use('/api/auth/admin-login', createRateLimitMiddleware(RATE_LIMIT_TIERS.adminLogin));
   app.use('/api/leads', createRateLimitMiddleware(RATE_LIMIT_TIERS.leadSubmit));
+  app.use('/api/compliance/soc2-nda', createRateLimitMiddleware(RATE_LIMIT_TIERS.ndaRequest));
+  app.use('/api/compliance/gdpr/export', createRateLimitMiddleware(RATE_LIMIT_TIERS.gdprExport));
+  app.use('/api/compliance/gdpr/delete', createRateLimitMiddleware(RATE_LIMIT_TIERS.gdprDelete));
+  app.use('/api/compliance/gdpr/*', createRateLimitMiddleware(RATE_LIMIT_TIERS.gdprRequest));
   app.use('/api/mcp', createRateLimitMiddleware(RATE_LIMIT_TIERS.mcpApi));
   app.use('/mcp', createRateLimitMiddleware(RATE_LIMIT_TIERS.mcpApi));
   app.use('/api/*', createRateLimitMiddleware(RATE_LIMIT_TIERS.apiGlobal));
