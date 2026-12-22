@@ -3,16 +3,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Check,
-  Copy,
-  Layers,
   Loader2,
   Search,
   Sparkles,
-  Tag,
-  X,
 } from 'lucide-react';
-import { Toaster, toast } from 'sonner';
+import { Toaster } from 'sonner';
 import type {
   PromptCatalogItemDto,
   PromptCategoryDto,
@@ -22,6 +17,10 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ContactForm } from '../shared/components/ContactForm';
 import { GdprConsentBanner } from '../legal/GdprConsentBanner';
+import { CatalogPromptCard } from '../components/catalog/CatalogPromptCard';
+import { CatalogLibraryCard } from '../components/catalog/CatalogLibraryCard';
+import { CatalogPromptModal } from '../components/catalog/CatalogPromptModal';
+import { usePromptCopy } from '../components/catalog/usePromptCopy';
 
 export interface RootHomePageProps {
   onNavigateFinhub?: () => void;
@@ -68,7 +67,6 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
   const [heroQuery, setHeroQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [modelFilter, setModelFilter] = useState('all');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activePromptModal, setActivePromptModal] =
     useState<PromptCatalogItemDto | null>(null);
 
@@ -140,24 +138,25 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
       .slice(0, 9);
   }, [categoryFilter, heroQuery, modelFilter, prompts]);
 
-  const handleCopyPrompt = async (prompt: PromptCatalogItemDto) => {
-    try {
-      await navigator.clipboard.writeText(prompt.promptText);
-      setCopiedId(prompt.id);
-      toast.success(`Copied "${prompt.title}" — paste with your reference photo!`);
-      window.setTimeout(() => setCopiedId(null), 1800);
-      const res = await cmsApiClient.trackPromptCopy(prompt.slug).catch(() => null);
-      if (res) {
-        setPrompts((prev) =>
-          prev.map((item) =>
-            item.id === prompt.id ? { ...item, copyCount: res.copyCount } : item
-          )
-        );
-      }
-    } catch {
-      toast.error('Clipboard permission unavailable');
-    }
-  };
+  const handleCopyCountUpdate = useCallback(
+    (promptId: string, copyCount: number) => {
+      setPrompts((prev) =>
+        prev.map((item) =>
+          item.id === promptId ? { ...item, copyCount } : item
+        )
+      );
+      setActivePromptModal((prev) =>
+        prev && prev.id === promptId ? { ...prev, copyCount } : prev
+      );
+    },
+    []
+  );
+
+  const { copiedId, handleCopyPrompt } = usePromptCopy(handleCopyCountUpdate);
+
+  const handleCloseModal = useCallback(() => {
+    setActivePromptModal(null);
+  }, []);
 
   const handleHeroSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -217,7 +216,7 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                   <span className="text-[#d8ff38]">ready in one click.</span>
                 </h1>
 
-                <p className="max-w-lg text-sm leading-relaxed text-zinc-300 sm:text-base">
+                <p className="max-w-[60ch] text-[15px] leading-[1.6] text-zinc-300 sm:text-base">
                   Curated libraries for e-commerce products, food photography, cinematic portraits,
                   brand packaging, and 3D art—built for Nano Banana, ChatGPT, Gemini, Midjourney,
                   and Flux.
@@ -247,7 +246,7 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#d8ff38] px-6 text-xs font-bold uppercase tracking-wider text-black transition-[background-color,transform] duration-150 hover:bg-[#e5ff6e] active:scale-[0.96] cursor-pointer"
+                    className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#d8ff38] px-6 text-xs font-bold uppercase tracking-[0.08em] text-black transition-[background-color,transform] duration-150 hover:bg-[#e5ff6e] active:scale-[0.96] cursor-pointer"
                   >
                     <span>Explore Catalog</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -270,7 +269,7 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                   <button
                     type="button"
                     onClick={scrollToCategories}
-                    className="inline-flex items-center gap-1 font-semibold text-zinc-200 hover:text-[#d8ff38] cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-zinc-200 hover:text-[#d8ff38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d8ff38] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b] cursor-pointer"
                   >
                     <span>Browse categories</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -279,7 +278,7 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
               </div>
 
               {/* Right: 2x2 Visual Showcase Mosaic */}
-              <div className="grid grid-cols-2 gap-3.5">
+              <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3.5 lg:mx-0 lg:max-w-none">
                 {heroMosaicItems.length > 0
                   ? heroMosaicItems.map((item, idx) => (
                       <button
@@ -334,7 +333,7 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
             </div>
             <a
               href="/catalog"
-              className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-black/15 bg-white px-4 text-xs font-bold text-slate-900 hover:bg-slate-50 active:scale-[0.96] transition-[background-color,transform] duration-150"
+              className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full border border-black/15 bg-white px-4 text-xs font-bold text-slate-900 hover:bg-slate-50 active:scale-[0.96] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
             >
               <span>View all libraries</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -349,46 +348,12 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
           ) : (
             <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {categories.map((cat) => (
-                <a
+                <CatalogLibraryCard
                   key={cat.id}
+                  category={cat}
                   href={`/catalog/${encodeURIComponent(cat.slug)}`}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-black/10 bg-white p-4 shadow-xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-black/25 hover:shadow-lg"
-                >
-                  {cat.coverImageUrl && (
-                    <div className="overflow-hidden rounded-2xl outline-1 outline-black/10 -outline-offset-1">
-                      <img
-                        src={cat.coverImageUrl}
-                        alt={cat.coverImageAlt || cat.name}
-                        className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-                  <div className="mt-4 flex flex-1 flex-col">
-                    <span
-                      className="inline-block w-fit rounded-full px-2.5 py-0.5 text-[10px] font-bold text-black"
-                      style={{ backgroundColor: cat.accentColor || '#d8ff38' }}
-                    >
-                      {cat.badgeText}
-                    </span>
-                    <h3 className="mt-2.5 text-lg font-bold tracking-[-0.02em] text-slate-950 group-hover:text-[#0F766E] transition-colors">
-                      {cat.name}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                      {cat.description}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between border-t border-black/5 pt-3.5 mt-4 text-xs font-semibold text-slate-700">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                        {cat.promptCount ?? 0} prompts
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-bold text-slate-950 group-hover:text-[#0F766E]">
-                        Open library
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </a>
+                  accent="teal"
+                />
               ))}
             </div>
           )}
@@ -406,16 +371,21 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                   className="mt-1.5 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
-                  Featured &amp; popular prompts
+                  Latest &amp; popular prompts
                 </h2>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div
+                role="group"
+                aria-label="Filter prompts by model"
+                className="flex flex-wrap gap-1.5"
+              >
                 {MODEL_FILTERS.map((m) => (
                   <button
                     key={m}
                     type="button"
+                    aria-pressed={modelFilter === m}
                     onClick={() => setModelFilter(m)}
-                    className={`min-h-[36px] rounded-full px-3.5 text-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                    className={`min-h-[44px] rounded-full px-4 text-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 cursor-pointer ${
                       modelFilter === m
                         ? 'bg-[#09090b] text-[#d8ff38]'
                         : 'border border-black/10 bg-[#f8f9f7] text-slate-700 hover:bg-slate-200/70'
@@ -428,13 +398,18 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
             </div>
 
             {categories.length > 0 && (
-              <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              <div
+                role="group"
+                aria-label="Filter prompts by library"
+                className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto pb-1"
+              >
                 <button
                   type="button"
+                  aria-pressed={categoryFilter === 'all'}
                   onClick={() => setCategoryFilter('all')}
-                  className={`shrink-0 min-h-[34px] rounded-full px-3.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                  className={`min-h-[44px] shrink-0 rounded-full px-4 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 cursor-pointer ${
                     categoryFilter === 'all'
-                      ? 'bg-[#d8ff38] text-black font-bold'
+                      ? 'bg-[#d8ff38] font-bold text-black'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
@@ -444,10 +419,11 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={categoryFilter === cat.slug}
                     onClick={() => setCategoryFilter(cat.slug)}
-                    className={`shrink-0 min-h-[34px] rounded-full px-3.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                    className={`min-h-[44px] shrink-0 rounded-full px-4 text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 cursor-pointer ${
                       categoryFilter === cat.slug
-                        ? 'bg-[#d8ff38] text-black font-bold'
+                        ? 'bg-[#d8ff38] font-bold text-black'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
@@ -464,81 +440,16 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
             ) : (
               <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {filteredPrompts.map((prompt) => (
-                  <article
+                  <CatalogPromptCard
                     key={prompt.id}
-                    className="flex flex-col rounded-3xl border border-black/10 bg-[#f8f9f7] p-4 shadow-xs transition-[box-shadow,border-color] duration-200 hover:border-black/20 hover:shadow-md"
-                  >
-                    {prompt.previewImageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setActivePromptModal(prompt)}
-                        className="mb-3.5 block overflow-hidden rounded-2xl outline-1 outline-black/10 -outline-offset-1 cursor-pointer"
-                      >
-                        <img
-                          src={prompt.previewImageUrl}
-                          alt={prompt.previewImageAlt || prompt.title}
-                          className="aspect-[4/5] w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
-                          loading="lazy"
-                        />
-                      </button>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <a
-                        href={`/catalog/${encodeURIComponent(prompt.categorySlug || '')}`}
-                        className="font-mono font-bold uppercase tracking-wide text-[#0F766E] hover:underline"
-                      >
-                        {prompt.categoryName}
-                      </a>
-                      <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 border border-black/5">
-                        {prompt.aspectRatio} · {prompt.copyCount} copies
-                      </span>
-                    </div>
-
-                    <h3
-                      onClick={() => setActivePromptModal(prompt)}
-                      className="mt-2 text-base font-bold text-slate-950 hover:text-[#0F766E] cursor-pointer"
-                    >
-                      {prompt.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                      {prompt.summary}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap gap-1">
-                      {prompt.modelTags.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center gap-1 rounded-full border border-black/8 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700"
-                        >
-                          <Tag className="h-2.5 w-2.5 text-[#0F766E]" aria-hidden="true" />
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-auto flex items-center gap-2 border-t border-black/8 pt-3.5 mt-4">
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyPrompt(prompt)}
-                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#09090b] px-4 text-xs font-bold text-[#d8ff38] transition-[background-color,transform] duration-150 hover:bg-zinc-800 active:scale-[0.96] cursor-pointer"
-                      >
-                        {copiedId === prompt.id ? (
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        <span>{copiedId === prompt.id ? 'Copied!' : 'Copy Prompt'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActivePromptModal(prompt)}
-                        className="min-h-[40px] rounded-xl border border-black/15 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer"
-                      >
-                        Details
-                      </button>
-                    </div>
-                  </article>
+                    prompt={prompt}
+                    copied={copiedId === prompt.id}
+                    onOpen={setActivePromptModal}
+                    onCopy={(item) => {
+                      void handleCopyPrompt(item);
+                    }}
+                    accent="teal"
+                  />
                 ))}
               </div>
             )}
@@ -704,93 +615,14 @@ export const RootHomePage: React.FC<RootHomePageProps> = ({
         </section>
       </main>
 
-      {activePromptModal && (
-        <div
-          role="dialog"
-          aria-label={activePromptModal.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActivePromptModal(null);
-          }}
-        >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-800 bg-[#09090b] p-6 text-zinc-100 space-y-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#d8ff38]">
-                  {activePromptModal.categoryName} · {activePromptModal.aspectRatio}
-                </div>
-                <h2 className="mt-1 text-2xl font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                  {activePromptModal.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActivePromptModal(null)}
-                aria-label="Close prompt details"
-                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {activePromptModal.previewImageUrl && (
-              <img
-                src={activePromptModal.previewImageUrl}
-                alt={activePromptModal.previewImageAlt || activePromptModal.title}
-                className="max-h-80 w-full rounded-2xl object-cover outline-1 outline-white/10 -outline-offset-1"
-              />
-            )}
-
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                Full Prompt
-              </div>
-              <pre className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100 whitespace-pre-wrap">
-                {activePromptModal.promptText}
-              </pre>
-            </div>
-
-            {activePromptModal.negativePrompt && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                  Negative Prompt / Avoid
-                </div>
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-xs text-rose-300">
-                  {activePromptModal.negativePrompt}
-                </div>
-              </div>
-            )}
-
-            {activePromptModal.usageNotes && (
-              <div className="rounded-2xl border border-[#d8ff38]/30 bg-[#d8ff38]/10 p-3.5 text-xs text-zinc-200">
-                <strong className="text-[#d8ff38]">Tip: </strong>
-                {activePromptModal.usageNotes}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex flex-wrap gap-1.5">
-                {activePromptModal.modelTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs text-zinc-200"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleCopyPrompt(activePromptModal)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#d8ff38] px-5 text-xs font-bold text-black hover:bg-[#e5ff6e] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer"
-              >
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Copy Prompt</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CatalogPromptModal
+        prompt={activePromptModal}
+        copied={!!activePromptModal && copiedId === activePromptModal.id}
+        onClose={handleCloseModal}
+        onCopy={(item) => {
+          void handleCopyPrompt(item);
+        }}
+      />
 
       <Footer accent="warm" />
       <GdprConsentBanner onOpenLegalPage={(p) => window.location.assign(`/${p}`)} />

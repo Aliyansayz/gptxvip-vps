@@ -713,7 +713,13 @@ export async function listPromptCategories(
       db
         .select()
         .from(promptCategories)
-        .orderBy(asc(promptCategories.sortOrder), asc(promptCategories.name)),
+        .orderBy(
+          // Newest catalog libraries first, oldest last. sortOrder stays as a
+          // stable tiebreaker for libraries seeded in the same batch.
+          desc(promptCategories.createdAt),
+          asc(promptCategories.sortOrder),
+          asc(promptCategories.name)
+        ),
       db
         .select({
           categoryId: promptCatalogItems.categoryId,
@@ -972,9 +978,13 @@ export async function listCatalogPrompts(
         .select()
         .from(promptCatalogItems)
         .orderBy(
+          // Newest prompts first, oldest last. The remaining keys keep the
+          // order stable when items share the same creation timestamp.
+          desc(promptCatalogItems.createdAt),
           desc(promptCatalogItems.featured),
           desc(promptCatalogItems.copyCount),
-          desc(promptCatalogItems.updatedAt)
+          desc(promptCatalogItems.updatedAt),
+          asc(promptCatalogItems.title)
         )
         .limit(500),
     ]);
