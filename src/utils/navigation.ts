@@ -5,6 +5,7 @@
  * - /admin -> AdminDashboardApp (CMS Studio & Lead Generation Inbox)
  * - /blog -> BlogApp (Cloudflare D1 backed Medium-style publication)
  * - /catalog -> PromptCatalogApp (AI Photo Editing Prompt Libraries on D1 + R2)
+ * - /tools -> PromptCatalogApp (free AI prompt generator tools)
  * - /legal, /privacy, /terms, /security, /data -> LegalComplianceHubApp
  * - /blogs -> BlogsView (legacy static engineering deep dives)
  * - /alternate-landing -> AlternateLandingPage
@@ -39,6 +40,8 @@ export function getAppRoot(path: string): string {
   if (isWithin("/admin")) return "/admin";
   if (isWithin("/blog")) return "/blog";
   if (isWithin("/catalog")) return "/catalog";
+  // /tools shares the PromptCatalogApp React tree so navigation stays soft.
+  if (isWithin("/tools")) return "/catalog";
   if (
     isWithin("/legal") ||
     isWithin("/privacy") ||

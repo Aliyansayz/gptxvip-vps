@@ -20,6 +20,7 @@
     "../shared/seoSuiteContracts.ts",
     "../shared/educationalWidgetsBuilder.ts",
     "../shared/mediaAndCatalogContracts.ts",
+    "../shared/catalogRouting.ts",
     "../utils/cms-watermark/**/*.ts"
   ],
   "exclude": ["node_modules", ".wrangler", "src/**/*.test.ts"]

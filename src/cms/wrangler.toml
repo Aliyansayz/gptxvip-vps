@@ -10,6 +10,18 @@ directory = "../../dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = [
+  "/catalog",
+  "/catalog/*",
+  "/blog",
+  "/blog/*",
+  "/prompts",
+  "/prompts/*",
+  "/prompt/*",
+  "/models",
+  "/models/*",
+  "/model/*",
+  "/tools",
+  "/tools/*",
   "/api/health",
   "/api/auth/*",
   "/api/admin/*",

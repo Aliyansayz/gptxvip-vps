@@ -35,6 +35,8 @@ import type {
   PromptCatalogItemInput,
   PromptCategoryDto,
   PromptCategoryInput,
+  PromptPackDto,
+  PromptPackInput,
   R2StorageStatsDto,
 } from '../shared/mediaAndCatalogContracts';
 import type {
@@ -1315,10 +1317,59 @@ export const cmsApiClient = {
     await parseJson<{ ok: boolean }>(res);
   },
 
+  async listAdminPromptPacks(search?: string): Promise<PromptPackDto[]> {
+    const url = search
+      ? `/api/admin/catalog/packs?search=${encodeURIComponent(search)}`
+      : '/api/admin/catalog/packs';
+    const res = await fetch(url, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const data = await parseJson<{ packs: PromptPackDto[] }>(res);
+    return data.packs;
+  },
+
+  async createPromptPack(input: PromptPackInput): Promise<PromptPackDto> {
+    const res = await fetch('/api/admin/catalog/packs', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const data = await parseJson<{ pack: PromptPackDto }>(res);
+    return data.pack;
+  },
+
+  async updatePromptPack(
+    idOrSlug: string,
+    patch: Partial<PromptPackInput>
+  ): Promise<PromptPackDto> {
+    const res = await fetch(
+      `/api/admin/catalog/packs/${encodeURIComponent(idOrSlug)}`,
+      {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      }
+    );
+    const data = await parseJson<{ pack: PromptPackDto }>(res);
+    return data.pack;
+  },
+
+  async deletePromptPack(idOrSlug: string): Promise<void> {
+    const res = await fetch(
+      `/api/admin/catalog/packs/${encodeURIComponent(idOrSlug)}`,
+      { method: 'DELETE', credentials: 'same-origin' }
+    );
+    await parseJson<{ ok: boolean }>(res);
+  },
+
   async seedPromptCatalogMockup(): Promise<{
     seeded: boolean;
     categoriesCreated: number;
     promptsCreated: number;
+    packsCreated: number;
   }> {
     const res = await fetch('/api/admin/catalog/seed-mockup', {
       method: 'POST',
@@ -1328,6 +1379,7 @@ export const cmsApiClient = {
       seeded: boolean;
       categoriesCreated: number;
       promptsCreated: number;
+      packsCreated: number;
     }>(res);
   },
 
@@ -1347,7 +1399,14 @@ export const cmsApiClient = {
   }): Promise<{
     categories: PromptCategoryDto[];
     prompts: PromptCatalogItemDto[];
-    seo: { title: string; description: string; canonicalUrl: string };
+    seo: {
+      title: string;
+      description: string;
+      canonicalUrl: string;
+      robots?: string;
+      keywords?: string[];
+      imageUrl?: string | null;
+    };
     jsonLd: Record<string, unknown>;
   }> {
     const qs = new URLSearchParams();
@@ -1359,7 +1418,14 @@ export const cmsApiClient = {
     return parseJson<{
       categories: PromptCategoryDto[];
       prompts: PromptCatalogItemDto[];
-      seo: { title: string; description: string; canonicalUrl: string };
+      seo: {
+        title: string;
+        description: string;
+        canonicalUrl: string;
+        robots?: string;
+        keywords?: string[];
+        imageUrl?: string | null;
+      };
       jsonLd: Record<string, unknown>;
     }>(res);
   },
@@ -1372,6 +1438,8 @@ export const cmsApiClient = {
       description: string;
       canonicalUrl: string;
       robots: string;
+      keywords?: string[];
+      imageUrl?: string | null;
     };
     jsonLd: Record<string, unknown>;
   }> {
@@ -1387,6 +1455,75 @@ export const cmsApiClient = {
         description: string;
         canonicalUrl: string;
         robots: string;
+        keywords?: string[];
+        imageUrl?: string | null;
+      };
+      jsonLd: Record<string, unknown>;
+    }>(res);
+  },
+
+  async getPublicCatalogModelHubs(): Promise<{
+    models: Array<{
+      slug: string;
+      name: string;
+      summary: string;
+      promptCount: number;
+      hubUrl: string;
+    }>;
+  }> {
+    const res = await fetch('/api/catalog/models', {
+      credentials: 'same-origin',
+    });
+    return parseJson<{
+      models: Array<{
+        slug: string;
+        name: string;
+        summary: string;
+        promptCount: number;
+        hubUrl: string;
+      }>;
+    }>(res);
+  },
+
+  async getPublicCatalogModelHub(slug: string): Promise<{
+    model: {
+      slug: string;
+      name: string;
+      summary: string;
+      intro: string;
+      accentColor: string;
+    };
+    prompts: PromptCatalogItemDto[];
+    seo: {
+      title: string;
+      description: string;
+      canonicalUrl: string;
+      robots: string;
+      keywords?: string[];
+      imageUrl?: string | null;
+    };
+    jsonLd: Record<string, unknown>;
+  }> {
+    const res = await fetch(
+      `/api/catalog/models/${encodeURIComponent(slug)}`,
+      { credentials: 'same-origin' }
+    );
+    return parseJson<{
+      model: {
+        slug: string;
+        name: string;
+        summary: string;
+        intro: string;
+        accentColor: string;
+      };
+      prompts: PromptCatalogItemDto[];
+      seo: {
+        title: string;
+        description: string;
+        canonicalUrl: string;
+        robots: string;
+        keywords?: string[];
+        imageUrl?: string | null;
       };
       jsonLd: Record<string, unknown>;
     }>(res);
@@ -1396,6 +1533,14 @@ export const cmsApiClient = {
     prompt: PromptCatalogItemDto;
     category: PromptCategoryDto;
     related: PromptCatalogItemDto[];
+    seo?: {
+      title: string;
+      description: string;
+      canonicalUrl: string;
+      robots: string;
+      keywords?: string[];
+      imageUrl?: string | null;
+    };
     jsonLd: Record<string, unknown>;
   }> {
     const res = await fetch(
@@ -1406,7 +1551,37 @@ export const cmsApiClient = {
       prompt: PromptCatalogItemDto;
       category: PromptCategoryDto;
       related: PromptCatalogItemDto[];
+      seo?: {
+        title: string;
+        description: string;
+        canonicalUrl: string;
+        robots: string;
+        keywords?: string[];
+        imageUrl?: string | null;
+      };
       jsonLd: Record<string, unknown>;
+    }>(res);
+  },
+
+  async getPublicCatalogPacks(): Promise<PromptPackDto[]> {
+    const res = await fetch('/api/catalog/packs', {
+      credentials: 'same-origin',
+    });
+    const data = await parseJson<{ packs: PromptPackDto[] }>(res);
+    return data.packs;
+  },
+
+  async getPublicCatalogPack(slug: string): Promise<{
+    pack: PromptPackDto;
+    prompts: PromptCatalogItemDto[];
+  }> {
+    const res = await fetch(
+      `/api/catalog/packs/${encodeURIComponent(slug)}`,
+      { credentials: 'same-origin' }
+    );
+    return parseJson<{
+      pack: PromptPackDto;
+      prompts: PromptCatalogItemDto[];
     }>(res);
   },
 

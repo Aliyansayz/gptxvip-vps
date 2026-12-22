@@ -1,6 +1,12 @@
 import React, { useEffect } from 'react';
 import { Check, Copy, X } from 'lucide-react';
 import type { PromptCatalogItemDto } from '../../shared/mediaAndCatalogContracts';
+import {
+  catalogCategoryPath,
+  catalogModelHubPath,
+  getCatalogModelBySlug,
+} from '../../shared/catalogRouting';
+import { PROMPT_TYPE_DEFINITIONS } from '../../shared/catalogFacets';
 import { CatalogImageFrame } from './CatalogImageFrame';
 
 export interface CatalogPromptModalProps {
@@ -8,16 +14,38 @@ export interface CatalogPromptModalProps {
   copied: boolean;
   onClose: () => void;
   onCopy: (prompt: PromptCatalogItemDto) => void;
+  onCategoryClick?: (categorySlug: string) => void;
+  onModelClick?: (modelSlug: string) => void;
+}
+
+function isModifiedClick(event: React.MouseEvent): boolean {
+  return (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
 }
 
 const FOCUS_RING_DARK =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d8ff38] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]';
+
+function promptTypeLabel(value: string): string {
+  return (
+    PROMPT_TYPE_DEFINITIONS.find((definition) => definition.value === value)
+      ?.label ?? value
+  );
+}
 
 export const CatalogPromptModal: React.FC<CatalogPromptModalProps> = ({
   prompt,
   copied,
   onClose,
   onCopy,
+  onCategoryClick,
+  onModelClick,
 }) => {
   useEffect(() => {
     if (!prompt) return;
@@ -57,7 +85,22 @@ export const CatalogPromptModal: React.FC<CatalogPromptModalProps> = ({
         <header className="flex items-start justify-between gap-4 border-b border-zinc-800/80 px-5 py-4 sm:px-7 sm:py-5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#d8ff38]">
-              {prompt.categoryName && <span>{prompt.categoryName}</span>}
+              {prompt.categoryName &&
+                (prompt.categorySlug ? (
+                  <a
+                    href={catalogCategoryPath(prompt.categorySlug)}
+                    onClick={(event) => {
+                      if (!onCategoryClick || isModifiedClick(event)) return;
+                      event.preventDefault();
+                      onCategoryClick(prompt.categorySlug);
+                    }}
+                    className={`rounded-sm hover:underline ${FOCUS_RING_DARK}`}
+                  >
+                    {prompt.categoryName}
+                  </a>
+                ) : (
+                  <span>{prompt.categoryName}</span>
+                ))}
               <span aria-hidden="true" className="text-zinc-600">
                 ·
               </span>
@@ -144,20 +187,65 @@ export const CatalogPromptModal: React.FC<CatalogPromptModalProps> = ({
                   </p>
                 )}
 
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="inline-flex items-center rounded-lg border border-[#d8ff38]/30 bg-[#d8ff38]/10 px-2.5 py-1 text-xs font-semibold text-[#d8ff38]">
+                    {promptTypeLabel(prompt.promptType)}
+                  </span>
+                  <span className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium capitalize text-zinc-300">
+                    {prompt.difficulty}
+                  </span>
+                  <span className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300">
+                    {prompt.requiresUpload ? 'Reference photo' : 'Text-only'}
+                  </span>
+                  {prompt.testedModelVersion && (
+                    <span className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300">
+                      Tested: {prompt.testedModelVersion}
+                    </span>
+                  )}
+                </div>
+
+                {prompt.inputRequirements && (
+                  <p className="max-w-[65ch] text-xs leading-[1.6] text-zinc-400">
+                    <strong className="font-bold text-zinc-300">
+                      Input requirements:
+                    </strong>{' '}
+                    {prompt.inputRequirements}
+                  </p>
+                )}
+
                 {prompt.modelTags.length > 0 && (
                   <div>
                     <div className="mb-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-zinc-500">
                       Works with
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {prompt.modelTags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                      {prompt.modelTags.map((tag) => {
+                        const model = getCatalogModelBySlug(tag);
+                        if (!model) {
+                          return (
+                            <span
+                              key={tag}
+                              className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200"
+                            >
+                              {tag}
+                            </span>
+                          );
+                        }
+                        return (
+                          <a
+                            key={tag}
+                            href={catalogModelHubPath(model.slug)}
+                            onClick={(event) => {
+                              if (!onModelClick || isModifiedClick(event)) return;
+                              event.preventDefault();
+                              onModelClick(model.slug);
+                            }}
+                            className={`inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 transition-colors hover:border-[#d8ff38]/40 hover:text-[#d8ff38] ${FOCUS_RING_DARK}`}
+                          >
+                            {tag}
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -193,6 +281,61 @@ export const CatalogPromptModal: React.FC<CatalogPromptModalProps> = ({
                 <div className="mt-5 max-w-[75ch] rounded-xl border border-[#d8ff38]/20 border-l-4 border-l-[#d8ff38] bg-[#d8ff38]/[0.06] px-4 py-3 text-sm leading-[1.6] text-pretty text-zinc-200">
                   <strong className="font-bold text-[#d8ff38]">Tip: </strong>
                   {prompt.usageNotes}
+                </div>
+              )}
+
+              {prompt.modelVariants.length > 0 && (
+                <div className="mt-5">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-zinc-400">
+                    Model-specific variants
+                  </h3>
+                  <ul className="mt-2 space-y-3">
+                    {prompt.modelVariants.map((variant) => (
+                      <li
+                        key={variant.modelSlug}
+                        className="rounded-xl border border-zinc-800 bg-zinc-950 p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#d8ff38]">
+                            {variant.modelName || variant.modelSlug}
+                          </span>
+                          {variant.aspectRatio && (
+                            <span className="font-mono text-[11px] text-zinc-500">
+                              {variant.aspectRatio}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-2 max-w-[75ch] whitespace-pre-wrap break-words font-mono text-[0.8125rem] leading-[1.65] text-zinc-200">
+                          {variant.promptText}
+                        </p>
+                        {variant.negativePrompt && (
+                          <p className="mt-2 text-xs leading-[1.6] text-rose-300">
+                            Avoid: {variant.negativePrompt}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {prompt.faq.length > 0 && (
+                <div className="mt-5">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-zinc-400">
+                    Frequently asked questions
+                  </h3>
+                  <dl className="mt-2 space-y-3">
+                    {prompt.faq.map((faq) => (
+                      <div key={faq.question}>
+                        <dt className="text-sm font-bold text-zinc-200">
+                          {faq.question}
+                        </dt>
+                        <dd className="mt-0.5 max-w-[75ch] text-sm leading-[1.6] text-pretty text-zinc-400">
+                          {faq.answer}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               )}
             </section>

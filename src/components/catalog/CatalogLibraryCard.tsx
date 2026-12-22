@@ -107,7 +107,25 @@ export const CatalogLibraryCard: React.FC<CatalogLibraryCardProps> = ({
 
   if (href) {
     return (
-      <a href={href} className={cardClass}>
+      <a
+        href={href}
+        className={cardClass}
+        onClick={(event) => {
+          if (!onOpen) return;
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+          event.preventDefault();
+          onOpen(category.slug);
+        }}
+      >
         {inner}
       </a>
     );

@@ -1,6 +1,11 @@
 import React from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { PromptCatalogItemDto } from '../../shared/mediaAndCatalogContracts';
+import {
+  catalogModelHubPath,
+  catalogPromptPathForPrompt,
+  getCatalogModelBySlug,
+} from '../../shared/catalogRouting';
 import { CatalogImageFrame } from './CatalogImageFrame';
 
 export type CatalogAccent = 'indigo' | 'teal';
@@ -22,7 +27,19 @@ export interface CatalogPromptCardProps {
   onOpen: (prompt: PromptCatalogItemDto) => void;
   onCopy: (prompt: PromptCatalogItemDto) => void;
   onCategoryClick?: (categorySlug: string) => void;
+  onModelClick?: (modelSlug: string) => void;
   accent?: CatalogAccent;
+}
+
+function isModifiedClick(event: React.MouseEvent): boolean {
+  return (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
 }
 
 export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
@@ -31,16 +48,41 @@ export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
   onOpen,
   onCopy,
   onCategoryClick,
+  onModelClick,
   accent = 'indigo',
 }) => {
   const theme = ACCENT[accent];
   const focusRing = `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${theme.ring}`;
   const categorySlug = prompt.categorySlug || '';
-  const visibleTags = prompt.modelTags.slice(0, 3);
-  const extraTags = prompt.modelTags.length - visibleTags.length;
+  const promptHref = catalogPromptPathForPrompt(prompt);
+  const tagItems: Array<{ key: string; label: string; modelSlug: string | null }> =
+    [];
+  const seenModelSlugs = new Set<string>();
+  for (const tag of prompt.modelTags) {
+    const model = getCatalogModelBySlug(tag);
+    if (model) {
+      if (seenModelSlugs.has(model.slug)) continue;
+      seenModelSlugs.add(model.slug);
+      tagItems.push({
+        key: `model:${model.slug}`,
+        label: model.name,
+        modelSlug: model.slug,
+      });
+    } else {
+      tagItems.push({ key: `tag:${tag}`, label: tag, modelSlug: null });
+    }
+  }
+  const visibleTags = tagItems.slice(0, 3);
+  const extraTags = tagItems.length - visibleTags.length;
   const copyCountLabel = `${prompt.copyCount} ${
     prompt.copyCount === 1 ? 'copy' : 'copies'
   }`;
+
+  const handleOpenClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isModifiedClick(event)) return;
+    event.preventDefault();
+    onOpen(prompt);
+  };
 
   return (
     <article
@@ -51,9 +93,9 @@ export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
       }}
       className="group/card flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_1px_2px_-1px_rgba(15,23,42,0.06),0_2px_4px_0_rgba(15,23,42,0.04)] transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(15,23,42,0.09),0_10px_28px_-14px_rgba(15,23,42,0.3)]"
     >
-      <button
-        type="button"
-        onClick={() => onOpen(prompt)}
+      <a
+        href={promptHref}
+        onClick={handleOpenClick}
         aria-label={`Open prompt details for ${prompt.title}`}
         className={`relative block w-full cursor-pointer overflow-hidden border-b border-slate-100 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${theme.ring}`}
       >
@@ -79,7 +121,7 @@ export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
             {prompt.aspectRatio}
           </span>
         )}
-      </button>
+      </a>
 
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -88,7 +130,7 @@ export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
               <a
                 href={`/catalog/${encodeURIComponent(categorySlug)}`}
                 onClick={(event) => {
-                  if (!onCategoryClick) return;
+                  if (!onCategoryClick || isModifiedClick(event)) return;
                   event.preventDefault();
                   onCategoryClick(categorySlug);
                 }}
@@ -110,13 +152,13 @@ export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
 
         <div>
           <h3 className="text-lg font-bold leading-[1.3] tracking-[-0.01em] text-slate-950">
-            <button
-              type="button"
-              onClick={() => onOpen(prompt)}
+            <a
+              href={promptHref}
+              onClick={handleOpenClick}
               className={`line-clamp-2 cursor-pointer rounded-sm text-left text-pretty transition-colors hover:text-slate-600 ${focusRing}`}
             >
               {prompt.title}
-            </button>
+            </a>
           </h3>
 
           {prompt.summary && (
@@ -159,14 +201,32 @@ export const CatalogPromptCard: React.FC<CatalogPromptCardProps> = ({
 
         {visibleTags.length > 0 && (
           <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-0.5">
-            {visibleTags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600"
-              >
-                {tag}
-              </span>
-            ))}
+            {visibleTags.map((tag) => {
+              if (!tag.modelSlug) {
+                return (
+                  <span
+                    key={tag.key}
+                    className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600"
+                  >
+                    {tag.label}
+                  </span>
+                );
+              }
+              return (
+                <a
+                  key={tag.key}
+                  href={catalogModelHubPath(tag.modelSlug)}
+                  onClick={(event) => {
+                    if (!onModelClick || isModifiedClick(event)) return;
+                    event.preventDefault();
+                    onModelClick(tag.modelSlug!);
+                  }}
+                  className={`inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 ${focusRing}`}
+                >
+                  {tag.label}
+                </a>
+              );
+            })}
             {extraTags > 0 && (
               <span className="inline-flex items-center rounded-md px-1.5 py-1 text-xs font-semibold text-slate-400">
                 +{extraTags} more

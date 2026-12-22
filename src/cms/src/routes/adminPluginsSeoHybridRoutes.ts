@@ -84,15 +84,20 @@ import type { WatermarkCheckReport } from '../../../utils/cms-watermark';
 import {
   createCatalogPrompt,
   createPromptCategory,
+  createPromptPack,
   deleteCatalogPrompt,
   deletePromptCategory,
+  deletePromptPack,
   getCatalogSeoAudit,
   listCatalogPrompts,
   listPromptCategories,
+  listPromptPacks,
   seedInitialPromptCatalogMockup,
   updateCatalogPrompt,
   updatePromptCategory,
+  updatePromptPack,
 } from '../services/promptCatalogService';
+import { PROMPT_TYPE_VALUES } from '../../../shared/catalogFacets';
 import { recordSecurityAuditEvent } from '../security/auditLogger';
 import { sha256Base64Url, serializeCookie } from '../auth/cryptoUtils';
 import { ADMIN_SESSION_COOKIE_NAME } from '../auth/adminAuth';
@@ -314,8 +319,62 @@ const catalogPromptSchema = z.object({
   previewImageAlt: z.string().trim().max(300).nullable().optional(),
   beforeImageUrl: z.string().trim().max(1000).nullable().optional(),
   usageNotes: z.string().trim().max(800).optional(),
+  promptType: z.enum(PROMPT_TYPE_VALUES).optional(),
+  difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
+  requiresUpload: z.boolean().optional(),
+  testedAt: z.string().trim().max(40).nullable().optional(),
+  testedModelVersion: z.string().trim().max(120).optional(),
+  authorName: z.string().trim().max(120).optional(),
+  inputRequirements: z.string().trim().max(600).optional(),
+  faq: z
+    .array(
+      z.object({
+        question: z.string().trim().min(1).max(240),
+        answer: z.string().trim().min(1).max(1200),
+      })
+    )
+    .max(12)
+    .optional(),
+  modelVariants: z
+    .array(
+      z.object({
+        modelSlug: z.string().trim().min(1).max(60),
+        modelName: z.string().trim().max(80).optional(),
+        promptText: z.string().trim().min(1).max(4000),
+        negativePrompt: z.string().trim().max(2000).optional(),
+        aspectRatio: z.string().trim().max(24).optional(),
+        notes: z.string().trim().max(400).optional(),
+      })
+    )
+    .max(12)
+    .optional(),
+  useCaseTags: z.array(z.string().max(48)).max(24).optional(),
+  styleTags: z.array(z.string().max(48)).max(24).optional(),
+  subjectTags: z.array(z.string().max(48)).max(24).optional(),
+  occasionTags: z.array(z.string().max(48)).max(24).optional(),
   featured: z.boolean().optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
+  seoTitle: z.string().trim().max(160).nullable().optional(),
+  seoDescription: z.string().trim().max(320).nullable().optional(),
+  seoKeywords: z.array(z.string().max(64)).max(20).optional(),
+  canonicalUrl: z.string().trim().max(500).nullable().optional(),
+  ogImageUrl: z.string().trim().max(600).nullable().optional(),
+  robots: z.string().trim().max(80).optional(),
+});
+
+const promptPackSchema = z.object({
+  slug: z.string().trim().max(80).optional(),
+  title: z.string().trim().min(1).max(140),
+  summary: z.string().trim().max(320).optional(),
+  description: z.string().trim().max(4000).optional(),
+  coverImageUrl: z.string().trim().max(1000).nullable().optional(),
+  coverImageAlt: z.string().trim().max(300).nullable().optional(),
+  badgeText: z.string().trim().max(60).optional(),
+  accentColor: z.string().trim().max(16).optional(),
+  status: z.enum(['draft', 'published', 'archived']).optional(),
+  featured: z.boolean().optional(),
+  sortOrder: z.number().int().optional(),
+  promptSlugs: z.array(z.string().max(100)).max(24).optional(),
   seoTitle: z.string().trim().max(160).nullable().optional(),
   seoDescription: z.string().trim().max(320).nullable().optional(),
   seoKeywords: z.array(z.string().max(64)).max(20).optional(),
@@ -2079,6 +2138,103 @@ export function createAdminPluginsSeoHybridRoutes() {
       user.email,
       'catalog.prompt_deleted',
       'catalog_prompt',
+      idOrSlug,
+      {}
+    );
+    return c.json({ ok: true });
+  });
+
+  routes.get('/catalog/packs', async (c) => {
+    const search = c.req.query('search') || '';
+    const packs = await listPromptPacks(c.env?.DB, { search });
+    return c.json({ ok: true, packs });
+  });
+
+  routes.post('/catalog/packs', async (c) => {
+    if (!c.env?.DB) return c.json({ ok: false, error: 'D1 not bound' }, 503);
+    const user = c.get('user')!;
+    const body = await c.req.json().catch(() => null);
+    const parsed = promptPackSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message ?? 'Invalid prompt pack',
+        },
+        400
+      );
+    }
+    try {
+      const pack = await createPromptPack(
+        c.env.DB,
+        parsed.data,
+        user.id,
+        'admin_ui'
+      );
+      await writeAudit(
+        c.env.DB,
+        user.email,
+        'catalog.pack_created',
+        'prompt_pack',
+        pack.id,
+        { slug: pack.slug }
+      );
+      return c.json({ ok: true, pack }, 201);
+    } catch (err) {
+      return c.json(
+        { ok: false, error: err instanceof Error ? err.message : 'Save failed' },
+        400
+      );
+    }
+  });
+
+  routes.patch('/catalog/packs/:id', async (c) => {
+    if (!c.env?.DB) return c.json({ ok: false, error: 'D1 not bound' }, 503);
+    const user = c.get('user')!;
+    const body = await c.req.json().catch(() => null);
+    const parsed = promptPackSchema.partial().safeParse(body);
+    if (!parsed.success) {
+      return c.json({ ok: false, error: 'Invalid pack update' }, 400);
+    }
+    try {
+      const updated = await updatePromptPack(
+        c.env.DB,
+        decodeURIComponent(c.req.param('id')),
+        parsed.data
+      );
+      if (!updated) {
+        return c.json({ ok: false, error: 'Prompt pack not found' }, 404);
+      }
+      await writeAudit(
+        c.env.DB,
+        user.email,
+        'catalog.pack_updated',
+        'prompt_pack',
+        updated.id,
+        { slug: updated.slug }
+      );
+      return c.json({ ok: true, pack: updated });
+    } catch (err) {
+      return c.json(
+        { ok: false, error: err instanceof Error ? err.message : 'Update failed' },
+        400
+      );
+    }
+  });
+
+  routes.delete('/catalog/packs/:id', async (c) => {
+    if (!c.env?.DB) return c.json({ ok: false, error: 'D1 not bound' }, 503);
+    const user = c.get('user')!;
+    const idOrSlug = decodeURIComponent(c.req.param('id'));
+    const deleted = await deletePromptPack(c.env.DB, idOrSlug);
+    if (!deleted) {
+      return c.json({ ok: false, error: 'Prompt pack not found' }, 404);
+    }
+    await writeAudit(
+      c.env.DB,
+      user.email,
+      'catalog.pack_deleted',
+      'prompt_pack',
       idOrSlug,
       {}
     );

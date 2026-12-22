@@ -1,15 +1,32 @@
 import { asc, desc, eq, or } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
-import { promptCatalogItems, promptCategories } from '../db/schema';
+import {
+  promptCatalogItems,
+  promptCategories,
+  promptPackItems,
+  promptPacks,
+} from '../db/schema';
+import { isReservedCatalogSegment } from '../../../shared/catalogRouting';
 import {
   normalizeCatalogSlug,
+  type CatalogFaqItem,
+  type CatalogModelVariant,
   type CatalogSeoAuditSummaryDto,
   type PromptCatalogItemDto,
   type PromptCatalogItemInput,
+  type PromptCatalogPromptType,
   type PromptCategoryDto,
   type PromptCategoryInput,
+  type PromptDifficulty,
+  type PromptPackDto,
+  type PromptPackInput,
   type PromptStatus,
 } from '../../../shared/mediaAndCatalogContracts';
+import {
+  STARTER_CATEGORIES_V2,
+  STARTER_PACKS_V2,
+  type SeedCategoryV2,
+} from './promptCatalogSeedV2';
 
 function safeJsonStringArray(raw: string | null | undefined): string[] {
   if (!raw) return [];
@@ -21,9 +38,106 @@ function safeJsonStringArray(raw: string | null | undefined): string[] {
   }
 }
 
+function safeJsonObjectArray<T>(raw: string | null | undefined): T[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 function normalizeStatus(raw: unknown): PromptStatus {
   if (raw === 'draft' || raw === 'archived') return raw;
   return 'published';
+}
+
+const PROMPT_TYPES: PromptCatalogPromptType[] = [
+  'identity-edit',
+  'before-after',
+  'style-transform',
+  'commercial-output',
+  'typographic-ad',
+  'seasonal-event',
+  'model-variant-set',
+  'workflow-recipe',
+  'prompt-pack',
+  'visual-productivity',
+];
+
+function normalizePromptType(raw: unknown): PromptCatalogPromptType {
+  return PROMPT_TYPES.includes(raw as PromptCatalogPromptType)
+    ? (raw as PromptCatalogPromptType)
+    : 'identity-edit';
+}
+
+function normalizeDifficulty(raw: unknown): PromptDifficulty {
+  if (raw === 'beginner' || raw === 'advanced') return raw;
+  return 'intermediate';
+}
+
+function normalizeStringList(raw: unknown, max = 24): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((value) => String(value ?? '').trim())
+    .filter(Boolean)
+    .slice(0, max);
+}
+
+function normalizeFaqItems(raw: unknown): CatalogFaqItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CatalogFaqItem[] = [];
+  for (const item of raw) {
+    const question = String((item as CatalogFaqItem)?.question ?? '')
+      .trim()
+      .slice(0, 240);
+    const answer = String((item as CatalogFaqItem)?.answer ?? '')
+      .trim()
+      .slice(0, 1200);
+    if (!question || !answer) continue;
+    out.push({ question, answer });
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
+function normalizeModelVariants(raw: unknown): CatalogModelVariant[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CatalogModelVariant[] = [];
+  for (const item of raw) {
+    const variant = item as CatalogModelVariant;
+    const modelSlug = String(variant?.modelSlug ?? '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 60);
+    const promptText = String(variant?.promptText ?? '')
+      .trim()
+      .slice(0, 4000);
+    if (!modelSlug || !promptText) continue;
+    out.push({
+      modelSlug,
+      modelName:
+        String(variant?.modelName ?? '')
+          .trim()
+          .slice(0, 80) || undefined,
+      promptText,
+      negativePrompt:
+        String(variant?.negativePrompt ?? '')
+          .trim()
+          .slice(0, 2000) || undefined,
+      aspectRatio:
+        String(variant?.aspectRatio ?? '')
+          .trim()
+          .slice(0, 24) || undefined,
+      notes:
+        String(variant?.notes ?? '')
+          .trim()
+          .slice(0, 400) || undefined,
+    });
+    if (out.length >= 12) break;
+  }
+  return out;
 }
 
 function rowToCategoryDto(
@@ -81,6 +195,19 @@ function rowToPromptDto(
     previewImageAlt: row.previewImageAlt ?? null,
     beforeImageUrl: row.beforeImageUrl ?? null,
     usageNotes: row.usageNotes || '',
+    promptType: normalizePromptType(row.promptType),
+    difficulty: normalizeDifficulty(row.difficulty),
+    requiresUpload: Boolean(row.requiresUpload),
+    testedAt: row.testedAt ?? null,
+    testedModelVersion: row.testedModelVersion || '',
+    authorName: row.authorName || 'GPTX Editorial Team',
+    inputRequirements: row.inputRequirements || '',
+    faq: safeJsonObjectArray<CatalogFaqItem>(row.faqJson),
+    modelVariants: safeJsonObjectArray<CatalogModelVariant>(row.modelVariantsJson),
+    useCaseTags: safeJsonStringArray(row.useCaseTagsJson),
+    styleTags: safeJsonStringArray(row.styleTagsJson),
+    subjectTags: safeJsonStringArray(row.subjectTagsJson),
+    occasionTags: safeJsonStringArray(row.occasionTagsJson),
     copyCount: Number(row.copyCount || 0),
     featured: Boolean(row.featured),
     status: normalizeStatus(row.status),
@@ -601,6 +728,7 @@ export async function seedInitialPromptCatalogMockup(
   seeded: boolean;
   categoriesCreated: number;
   promptsCreated: number;
+  packsCreated: number;
 }> {
   const db = drizzle(d1);
   if (options.onlyIfEmpty) {
@@ -609,15 +737,25 @@ export async function seedInitialPromptCatalogMockup(
       .from(promptCategories)
       .limit(1);
     if (existing[0]) {
-      return { seeded: false, categoriesCreated: 0, promptsCreated: 0 };
+      return {
+        seeded: false,
+        categoriesCreated: 0,
+        promptsCreated: 0,
+        packsCreated: 0,
+      };
     }
   }
 
   let categoriesCreated = 0;
   let promptsCreated = 0;
+  let packsCreated = 0;
   const nowIso = new Date().toISOString();
+  const seedCategories: SeedCategoryV2[] = [
+    ...STARTER_CATEGORIES,
+    ...STARTER_CATEGORIES_V2,
+  ];
 
-  for (const catSpec of STARTER_CATEGORIES) {
+  for (const catSpec of seedCategories) {
     let categoryId: string;
     const existingCat = await db
       .select({ id: promptCategories.id })
@@ -673,10 +811,33 @@ export async function seedInitialPromptCatalogMockup(
         negativePrompt: pSpec.negativePrompt,
         modelTagsJson: JSON.stringify(pSpec.modelTags),
         aspectRatio: pSpec.aspectRatio,
-        previewImageUrl: pSpec.previewImageUrl,
+        previewImageUrl: pSpec.previewImageUrl ?? null,
         previewImageAlt: pSpec.title,
         beforeImageUrl: null,
         usageNotes: pSpec.usageNotes,
+        promptType: normalizePromptType(pSpec.promptType),
+        difficulty: normalizeDifficulty(pSpec.difficulty),
+        requiresUpload: pSpec.requiresUpload === false ? 0 : 1,
+        testedAt: null,
+        testedModelVersion: (pSpec.testedModelVersion ?? '').trim().slice(0, 120),
+        authorName:
+          (pSpec.authorName ?? '').trim().slice(0, 120) ||
+          'GPTX Editorial Team',
+        inputRequirements: (pSpec.inputRequirements ?? '').trim().slice(0, 600),
+        faqJson: JSON.stringify(normalizeFaqItems(pSpec.faq)),
+        modelVariantsJson: JSON.stringify(
+          normalizeModelVariants(pSpec.modelVariants)
+        ),
+        useCaseTagsJson: JSON.stringify(
+          normalizeStringList(pSpec.useCaseTags)
+        ),
+        styleTagsJson: JSON.stringify(normalizeStringList(pSpec.styleTags)),
+        subjectTagsJson: JSON.stringify(
+          normalizeStringList(pSpec.subjectTags)
+        ),
+        occasionTagsJson: JSON.stringify(
+          normalizeStringList(pSpec.occasionTags)
+        ),
         copyCount: 0,
         featured: pSpec.featured ? 1 : 0,
         status: 'published',
@@ -684,7 +845,7 @@ export async function seedInitialPromptCatalogMockup(
         seoDescription: pSpec.seoDescription,
         seoKeywordsJson: JSON.stringify(catSpec.seoKeywords),
         canonicalUrl: null,
-        ogImageUrl: pSpec.previewImageUrl,
+        ogImageUrl: pSpec.previewImageUrl ?? null,
         robots: 'index, follow',
         sourceType: 'app_builtin',
         createdBy: actorId,
@@ -695,10 +856,75 @@ export async function seedInitialPromptCatalogMockup(
     }
   }
 
+  for (const packSpec of STARTER_PACKS_V2) {
+    const existingPack = await db
+      .select({ id: promptPacks.id })
+      .from(promptPacks)
+      .where(eq(promptPacks.slug, packSpec.slug))
+      .limit(1);
+
+    let packId = existingPack[0]?.id;
+    if (!packId) {
+      packId = crypto.randomUUID();
+      await db.insert(promptPacks).values({
+        id: packId,
+        slug: packSpec.slug,
+        title: packSpec.title,
+        summary: packSpec.summary,
+        description: packSpec.description,
+        coverImageUrl: packSpec.coverImageUrl ?? null,
+        coverImageAlt: packSpec.title,
+        badgeText: packSpec.badgeText,
+        accentColor: packSpec.accentColor,
+        status: 'published',
+        featured: packSpec.featured ? 1 : 0,
+        sortOrder: packSpec.sortOrder,
+        seoTitle: packSpec.seoTitle,
+        seoDescription: packSpec.seoDescription,
+        seoKeywordsJson: JSON.stringify(packSpec.seoKeywords),
+        canonicalUrl: null,
+        ogImageUrl: packSpec.coverImageUrl ?? null,
+        robots: 'index, follow',
+        sourceType: 'app_builtin',
+        createdBy: actorId,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+      packsCreated += 1;
+    }
+
+    const existingLinks = await db
+      .select({ promptId: promptPackItems.promptId })
+      .from(promptPackItems)
+      .where(eq(promptPackItems.packId, packId));
+    const linkedPromptIds = new Set(existingLinks.map((link) => link.promptId));
+
+    for (let index = 0; index < packSpec.promptSlugs.length; index += 1) {
+      const promptSlug = packSpec.promptSlugs[index];
+      const promptRow = await db
+        .select({ id: promptCatalogItems.id })
+        .from(promptCatalogItems)
+        .where(eq(promptCatalogItems.slug, promptSlug))
+        .limit(1);
+      const promptId = promptRow[0]?.id;
+      if (!promptId || linkedPromptIds.has(promptId)) continue;
+      await db.insert(promptPackItems).values({
+        id: crypto.randomUUID(),
+        packId,
+        promptId,
+        sortOrder: index,
+        createdAt: nowIso,
+      });
+      linkedPromptIds.add(promptId);
+    }
+  }
+
   return {
-    seeded: categoriesCreated > 0 || promptsCreated > 0,
+    seeded:
+      categoriesCreated > 0 || promptsCreated > 0 || packsCreated > 0,
     categoriesCreated,
     promptsCreated,
+    packsCreated,
   };
 }
 
@@ -786,6 +1012,11 @@ export async function createPromptCategory(
   if (!name) throw new Error('Category name is required.');
   const baseSlug = normalizeCatalogSlug(input.slug?.trim() || name);
   if (!baseSlug) throw new Error('Valid slug could not be derived.');
+  if (isReservedCatalogSegment(baseSlug)) {
+    throw new Error(
+      `"${baseSlug}" is reserved for catalog hub routes. Choose a different category slug.`
+    );
+  }
   const db = drizzle(d1);
 
   let slug = baseSlug;
@@ -860,6 +1091,11 @@ export async function updatePromptCategory(
     patch.slug !== undefined
       ? normalizeCatalogSlug(patch.slug) || cur.slug
       : cur.slug;
+  if (nextSlug !== cur.slug && isReservedCatalogSegment(nextSlug)) {
+    throw new Error(
+      `"${nextSlug}" is reserved for catalog hub routes. Choose a different category slug.`
+    );
+  }
   const nowIso = new Date().toISOString();
 
   await db
@@ -1144,6 +1380,22 @@ export async function createCatalogPrompt(
     previewImageAlt: input.previewImageAlt?.trim() || title,
     beforeImageUrl: input.beforeImageUrl?.trim() || null,
     usageNotes: (input.usageNotes ?? '').trim().slice(0, 800),
+    promptType: normalizePromptType(input.promptType),
+    difficulty: normalizeDifficulty(input.difficulty),
+    requiresUpload: input.requiresUpload === false ? 0 : 1,
+    testedAt: input.testedAt?.trim() || null,
+    testedModelVersion: (input.testedModelVersion ?? '').trim().slice(0, 120),
+    authorName:
+      (input.authorName ?? '').trim().slice(0, 120) || 'GPTX Editorial Team',
+    inputRequirements: (input.inputRequirements ?? '').trim().slice(0, 600),
+    faqJson: JSON.stringify(normalizeFaqItems(input.faq)),
+    modelVariantsJson: JSON.stringify(
+      normalizeModelVariants(input.modelVariants)
+    ),
+    useCaseTagsJson: JSON.stringify(normalizeStringList(input.useCaseTags)),
+    styleTagsJson: JSON.stringify(normalizeStringList(input.styleTags)),
+    subjectTagsJson: JSON.stringify(normalizeStringList(input.subjectTags)),
+    occasionTagsJson: JSON.stringify(normalizeStringList(input.occasionTags)),
     copyCount: 0,
     featured: input.featured ? 1 : 0,
     status: normalizeStatus(input.status),
@@ -1257,6 +1509,60 @@ export async function updateCatalogPrompt(
         patch.usageNotes !== undefined
           ? patch.usageNotes.trim().slice(0, 800)
           : cur.usageNotes,
+      promptType:
+        patch.promptType !== undefined
+          ? normalizePromptType(patch.promptType)
+          : cur.promptType,
+      difficulty:
+        patch.difficulty !== undefined
+          ? normalizeDifficulty(patch.difficulty)
+          : cur.difficulty,
+      requiresUpload:
+        patch.requiresUpload !== undefined
+          ? patch.requiresUpload
+            ? 1
+            : 0
+          : cur.requiresUpload,
+      testedAt:
+        patch.testedAt !== undefined
+          ? patch.testedAt?.trim() || null
+          : cur.testedAt,
+      testedModelVersion:
+        patch.testedModelVersion !== undefined
+          ? patch.testedModelVersion.trim().slice(0, 120)
+          : cur.testedModelVersion,
+      authorName:
+        patch.authorName !== undefined
+          ? patch.authorName.trim().slice(0, 120) || cur.authorName
+          : cur.authorName,
+      inputRequirements:
+        patch.inputRequirements !== undefined
+          ? patch.inputRequirements.trim().slice(0, 600)
+          : cur.inputRequirements,
+      faqJson:
+        patch.faq !== undefined
+          ? JSON.stringify(normalizeFaqItems(patch.faq))
+          : cur.faqJson,
+      modelVariantsJson:
+        patch.modelVariants !== undefined
+          ? JSON.stringify(normalizeModelVariants(patch.modelVariants))
+          : cur.modelVariantsJson,
+      useCaseTagsJson:
+        patch.useCaseTags !== undefined
+          ? JSON.stringify(normalizeStringList(patch.useCaseTags))
+          : cur.useCaseTagsJson,
+      styleTagsJson:
+        patch.styleTags !== undefined
+          ? JSON.stringify(normalizeStringList(patch.styleTags))
+          : cur.styleTagsJson,
+      subjectTagsJson:
+        patch.subjectTags !== undefined
+          ? JSON.stringify(normalizeStringList(patch.subjectTags))
+          : cur.subjectTagsJson,
+      occasionTagsJson:
+        patch.occasionTags !== undefined
+          ? JSON.stringify(normalizeStringList(patch.occasionTags))
+          : cur.occasionTagsJson,
       featured:
         patch.featured !== undefined ? (patch.featured ? 1 : 0) : cur.featured,
       status:
@@ -1411,4 +1717,416 @@ export async function getCatalogSeoAudit(
     promptsAudited: prompts.length,
     issues,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Prompt Packs (`/catalog/packs/:slug`)
+// ---------------------------------------------------------------------------
+
+function rowToPackDto(
+  row: typeof promptPacks.$inferSelect,
+  promptSlugs: string[]
+): PromptPackDto {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary || '',
+    description: row.description || '',
+    coverImageUrl: row.coverImageUrl ?? null,
+    coverImageAlt: row.coverImageAlt ?? null,
+    badgeText: row.badgeText || 'Prompt Pack',
+    accentColor: row.accentColor || '#d8ff38',
+    status: normalizeStatus(row.status),
+    featured: Boolean(row.featured),
+    sortOrder: Number(row.sortOrder || 0),
+    promptCount: promptSlugs.length,
+    promptSlugs,
+    seoTitle: row.seoTitle ?? null,
+    seoDescription: row.seoDescription ?? null,
+    seoKeywords: safeJsonStringArray(row.seoKeywordsJson),
+    canonicalUrl: row.canonicalUrl ?? null,
+    ogImageUrl: row.ogImageUrl ?? null,
+    robots: row.robots || 'index, follow',
+    sourceType:
+      row.sourceType === 'mcp_agent'
+        ? 'mcp_agent'
+        : row.sourceType === 'app_builtin'
+          ? 'app_builtin'
+          : 'admin_ui',
+    createdBy: row.createdBy ?? null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+async function resolvePackPrompts(
+  d1: D1Database,
+  promptSlugs: string[]
+): Promise<Array<{ id: string; slug: string }>> {
+  const db = drizzle(d1);
+  const resolved: Array<{ id: string; slug: string }> = [];
+  for (const rawSlug of promptSlugs) {
+    const slug = rawSlug.trim().toLowerCase();
+    if (!slug || resolved.some((entry) => entry.slug === slug)) continue;
+    const rows = await db
+      .select({ id: promptCatalogItems.id, slug: promptCatalogItems.slug })
+      .from(promptCatalogItems)
+      .where(eq(promptCatalogItems.slug, slug))
+      .limit(1);
+    if (rows[0]) resolved.push(rows[0]);
+  }
+  return resolved;
+}
+
+async function replacePackItems(
+  d1: D1Database,
+  packId: string,
+  promptSlugs: string[]
+): Promise<Array<{ id: string; slug: string }>> {
+  const db = drizzle(d1);
+  const resolved = await resolvePackPrompts(d1, promptSlugs);
+  await db.delete(promptPackItems).where(eq(promptPackItems.packId, packId));
+  const nowIso = new Date().toISOString();
+  for (let index = 0; index < resolved.length; index += 1) {
+    await db.insert(promptPackItems).values({
+      id: crypto.randomUUID(),
+      packId,
+      promptId: resolved[index].id,
+      sortOrder: index,
+      createdAt: nowIso,
+    });
+  }
+  return resolved;
+}
+
+export async function listPromptPacks(
+  d1: D1Database | undefined,
+  opts: { publicOnly?: boolean; status?: string; search?: string } = {}
+): Promise<PromptPackDto[]> {
+  if (!d1) return [];
+  try {
+    const db = drizzle(d1);
+    const [packRows, itemRows] = await Promise.all([
+      db
+        .select()
+        .from(promptPacks)
+        .orderBy(
+          desc(promptPacks.featured),
+          asc(promptPacks.sortOrder),
+          asc(promptPacks.title)
+        ),
+      db
+        .select({
+          packId: promptPackItems.packId,
+          slug: promptCatalogItems.slug,
+          sortOrder: promptPackItems.sortOrder,
+        })
+        .from(promptPackItems)
+        .innerJoin(
+          promptCatalogItems,
+          eq(promptPackItems.promptId, promptCatalogItems.id)
+        )
+        .orderBy(asc(promptPackItems.sortOrder)),
+    ]);
+
+    const slugsByPack = new Map<string, string[]>();
+    for (const item of itemRows) {
+      const list = slugsByPack.get(item.packId) ?? [];
+      list.push(item.slug);
+      slugsByPack.set(item.packId, list);
+    }
+
+    const q = (opts.search || '').trim().toLowerCase();
+    const statusFilter =
+      opts.status && opts.status !== 'all' ? opts.status.toLowerCase() : null;
+
+    return packRows
+      .filter((row) => !opts.publicOnly || row.status === 'published')
+      .filter((row) => !statusFilter || row.status === statusFilter)
+      .filter((row) => {
+        if (!q) return true;
+        return `${row.title} ${row.summary} ${row.slug}`
+          .toLowerCase()
+          .includes(q);
+      })
+      .map((row) => rowToPackDto(row, slugsByPack.get(row.id) ?? []));
+  } catch {
+    return [];
+  }
+}
+
+export async function getPromptPackByIdOrSlug(
+  d1: D1Database | undefined,
+  idOrSlug: string,
+  opts: { publicOnly?: boolean } = {}
+): Promise<{
+  pack: PromptPackDto;
+  prompts: PromptCatalogItemDto[];
+} | null> {
+  if (!d1) return null;
+  const db = drizzle(d1);
+  const rows = await db
+    .select()
+    .from(promptPacks)
+    .where(
+      or(
+        eq(promptPacks.id, idOrSlug),
+        eq(promptPacks.slug, idOrSlug.toLowerCase())
+      )
+    )
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  if (opts.publicOnly && row.status !== 'published') return null;
+
+  const promptRows = await db
+    .select({
+      prompt: promptCatalogItems,
+      categorySlug: promptCategories.slug,
+      categoryName: promptCategories.name,
+      categoryStatus: promptCategories.status,
+    })
+    .from(promptPackItems)
+    .innerJoin(
+      promptCatalogItems,
+      eq(promptPackItems.promptId, promptCatalogItems.id)
+    )
+    .innerJoin(
+      promptCategories,
+      eq(promptCatalogItems.categoryId, promptCategories.id)
+    )
+    .where(eq(promptPackItems.packId, row.id))
+    .orderBy(asc(promptPackItems.sortOrder));
+
+  const prompts = promptRows
+    .filter(
+      (entry) =>
+        !opts.publicOnly ||
+        (entry.prompt.status === 'published' &&
+          entry.categoryStatus === 'published')
+    )
+    .map((entry) =>
+      rowToPromptDto(entry.prompt, {
+        slug: entry.categorySlug,
+        name: entry.categoryName,
+      })
+    );
+
+  return {
+    pack: rowToPackDto(
+      row,
+      prompts.map((prompt) => prompt.slug)
+    ),
+    prompts,
+  };
+}
+
+export async function createPromptPack(
+  d1: D1Database,
+  input: PromptPackInput,
+  actorId: string | null,
+  sourceType: 'admin_ui' | 'mcp_agent' = 'admin_ui'
+): Promise<PromptPackDto> {
+  const db = drizzle(d1);
+  const title = (input.title ?? '').trim().slice(0, 140);
+  if (!title) throw new Error('Pack title is required.');
+
+  const baseSlug = normalizeCatalogSlug(input.slug?.trim() || title);
+  if (!baseSlug) throw new Error('Valid slug could not be derived.');
+
+  const id = crypto.randomUUID();
+  let slug = baseSlug;
+  const conflict = await db
+    .select({ id: promptPacks.id })
+    .from(promptPacks)
+    .where(eq(promptPacks.slug, slug))
+    .limit(1);
+  if (conflict[0]) slug = `${baseSlug}-${id.slice(0, 5)}`;
+
+  const nowIso = new Date().toISOString();
+  await db.insert(promptPacks).values({
+    id,
+    slug,
+    title,
+    summary: (input.summary ?? '').trim().slice(0, 320),
+    description: (input.description ?? '').trim().slice(0, 4000),
+    coverImageUrl: input.coverImageUrl?.trim() || null,
+    coverImageAlt: input.coverImageAlt?.trim() || title,
+    badgeText: (input.badgeText ?? 'Prompt Pack').trim().slice(0, 60),
+    accentColor: /^#[0-9a-f]{6}$/i.test((input.accentColor ?? '').trim())
+      ? input.accentColor!.trim()
+      : '#d8ff38',
+    status: normalizeStatus(input.status),
+    featured: input.featured ? 1 : 0,
+    sortOrder: Number.isFinite(input.sortOrder) ? Number(input.sortOrder) : 0,
+    seoTitle: input.seoTitle?.trim() || null,
+    seoDescription: input.seoDescription?.trim() || null,
+    seoKeywordsJson: JSON.stringify(
+      (input.seoKeywords ?? []).map((k) => k.trim()).filter(Boolean).slice(0, 20)
+    ),
+    canonicalUrl: input.canonicalUrl?.trim() || null,
+    ogImageUrl: input.ogImageUrl?.trim() || null,
+    robots: input.robots?.trim() || 'index, follow',
+    sourceType,
+    createdBy: actorId,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  });
+
+  const items = await replacePackItems(d1, id, input.promptSlugs ?? []);
+  const created = await db
+    .select()
+    .from(promptPacks)
+    .where(eq(promptPacks.id, id))
+    .limit(1);
+  return rowToPackDto(
+    created[0],
+    items.map((item) => item.slug)
+  );
+}
+
+export async function updatePromptPack(
+  d1: D1Database,
+  idOrSlug: string,
+  patch: Partial<PromptPackInput>
+): Promise<PromptPackDto | null> {
+  const db = drizzle(d1);
+  const existingRows = await db
+    .select()
+    .from(promptPacks)
+    .where(
+      or(
+        eq(promptPacks.id, idOrSlug),
+        eq(promptPacks.slug, idOrSlug.toLowerCase())
+      )
+    )
+    .limit(1);
+  const cur = existingRows[0];
+  if (!cur) return null;
+
+  const nowIso = new Date().toISOString();
+  await db
+    .update(promptPacks)
+    .set({
+      slug:
+        patch.slug !== undefined
+          ? normalizeCatalogSlug(patch.slug) || cur.slug
+          : cur.slug,
+      title:
+        patch.title !== undefined
+          ? patch.title.trim().slice(0, 140) || cur.title
+          : cur.title,
+      summary:
+        patch.summary !== undefined
+          ? patch.summary.trim().slice(0, 320)
+          : cur.summary,
+      description:
+        patch.description !== undefined
+          ? patch.description.trim().slice(0, 4000)
+          : cur.description,
+      coverImageUrl:
+        patch.coverImageUrl !== undefined
+          ? patch.coverImageUrl?.trim() || null
+          : cur.coverImageUrl,
+      coverImageAlt:
+        patch.coverImageAlt !== undefined
+          ? patch.coverImageAlt?.trim() || null
+          : cur.coverImageAlt,
+      badgeText:
+        patch.badgeText !== undefined
+          ? patch.badgeText.trim().slice(0, 60) || cur.badgeText
+          : cur.badgeText,
+      accentColor:
+        patch.accentColor && /^#[0-9a-f]{6}$/i.test(patch.accentColor.trim())
+          ? patch.accentColor.trim()
+          : cur.accentColor,
+      status:
+        patch.status !== undefined ? normalizeStatus(patch.status) : cur.status,
+      featured:
+        patch.featured !== undefined ? (patch.featured ? 1 : 0) : cur.featured,
+      sortOrder:
+        patch.sortOrder !== undefined ? Number(patch.sortOrder) : cur.sortOrder,
+      seoTitle:
+        patch.seoTitle !== undefined
+          ? patch.seoTitle?.trim() || null
+          : cur.seoTitle,
+      seoDescription:
+        patch.seoDescription !== undefined
+          ? patch.seoDescription?.trim() || null
+          : cur.seoDescription,
+      seoKeywordsJson:
+        patch.seoKeywords !== undefined
+          ? JSON.stringify(
+              patch.seoKeywords.map((k) => k.trim()).filter(Boolean).slice(0, 20)
+            )
+          : cur.seoKeywordsJson,
+      canonicalUrl:
+        patch.canonicalUrl !== undefined
+          ? patch.canonicalUrl?.trim() || null
+          : cur.canonicalUrl,
+      ogImageUrl:
+        patch.ogImageUrl !== undefined
+          ? patch.ogImageUrl?.trim() || null
+          : cur.ogImageUrl,
+      robots:
+        patch.robots !== undefined
+          ? patch.robots.trim() || 'index, follow'
+          : cur.robots,
+      updatedAt: nowIso,
+    })
+    .where(eq(promptPacks.id, cur.id));
+
+  const items =
+    patch.promptSlugs !== undefined
+      ? await replacePackItems(d1, cur.id, patch.promptSlugs)
+      : await resolvePackPrompts(
+          d1,
+          (
+            await db
+              .select({ slug: promptCatalogItems.slug })
+              .from(promptPackItems)
+              .innerJoin(
+                promptCatalogItems,
+                eq(promptPackItems.promptId, promptCatalogItems.id)
+              )
+              .where(eq(promptPackItems.packId, cur.id))
+              .orderBy(asc(promptPackItems.sortOrder))
+          ).map((entry) => entry.slug)
+        );
+
+  const next = await db
+    .select()
+    .from(promptPacks)
+    .where(eq(promptPacks.id, cur.id))
+    .limit(1);
+  return next[0]
+    ? rowToPackDto(
+        next[0],
+        items.map((item) => item.slug)
+      )
+    : null;
+}
+
+export async function deletePromptPack(
+  d1: D1Database,
+  idOrSlug: string
+): Promise<boolean> {
+  const db = drizzle(d1);
+  const rows = await db
+    .select({ id: promptPacks.id })
+    .from(promptPacks)
+    .where(
+      or(
+        eq(promptPacks.id, idOrSlug),
+        eq(promptPacks.slug, idOrSlug.toLowerCase())
+      )
+    )
+    .limit(1);
+  if (!rows[0]) return false;
+  await db
+    .delete(promptPackItems)
+    .where(eq(promptPackItems.packId, rows[0].id));
+  await db.delete(promptPacks).where(eq(promptPacks.id, rows[0].id));
+  return true;
 }

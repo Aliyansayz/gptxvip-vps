@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const adminUsers = sqliteTable('admin_users', {
   id: text('id').primaryKey(),
@@ -469,6 +469,19 @@ export const promptCatalogItems = sqliteTable(
     previewImageAlt: text('preview_image_alt'),
     beforeImageUrl: text('before_image_url'),
     usageNotes: text('usage_notes').notNull().default(''),
+    promptType: text('prompt_type').notNull().default('identity-edit'),
+    difficulty: text('difficulty').notNull().default('intermediate'),
+    requiresUpload: integer('requires_upload').notNull().default(1),
+    testedAt: text('tested_at'),
+    testedModelVersion: text('tested_model_version').notNull().default(''),
+    authorName: text('author_name').notNull().default('GPTX Editorial Team'),
+    inputRequirements: text('input_requirements').notNull().default(''),
+    faqJson: text('faq_json').notNull().default('[]'),
+    modelVariantsJson: text('model_variants_json').notNull().default('[]'),
+    useCaseTagsJson: text('use_case_tags_json').notNull().default('[]'),
+    styleTagsJson: text('style_tags_json').notNull().default('[]'),
+    subjectTagsJson: text('subject_tags_json').notNull().default('[]'),
+    occasionTagsJson: text('occasion_tags_json').notNull().default('[]'),
     copyCount: integer('copy_count').notNull().default(0),
     featured: integer('featured').notNull().default(0),
     status: text('status').notNull().default('published'),
@@ -491,5 +504,60 @@ export const promptCatalogItems = sqliteTable(
       table.copyCount
     ),
     index('idx_prompt_catalog_items_updated').on(table.updatedAt),
+  ]
+);
+
+export const promptPacks = sqliteTable(
+  'prompt_packs',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug').notNull().unique(),
+    title: text('title').notNull(),
+    summary: text('summary').notNull().default(''),
+    description: text('description').notNull().default(''),
+    coverImageUrl: text('cover_image_url'),
+    coverImageAlt: text('cover_image_alt'),
+    badgeText: text('badge_text').notNull().default('Prompt Pack'),
+    accentColor: text('accent_color').notNull().default('#d8ff38'),
+    status: text('status').notNull().default('published'),
+    featured: integer('featured').notNull().default(0),
+    sortOrder: integer('sort_order').notNull().default(0),
+    seoTitle: text('seo_title'),
+    seoDescription: text('seo_description'),
+    seoKeywordsJson: text('seo_keywords_json').notNull().default('[]'),
+    canonicalUrl: text('canonical_url'),
+    ogImageUrl: text('og_image_url'),
+    robots: text('robots').notNull().default('index, follow'),
+    sourceType: text('source_type').notNull().default('admin_ui'),
+    createdBy: text('created_by'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [
+    index('idx_prompt_packs_status_order').on(
+      table.status,
+      table.featured,
+      table.sortOrder,
+      table.title
+    ),
+  ]
+);
+
+export const promptPackItems = sqliteTable(
+  'prompt_pack_items',
+  {
+    id: text('id').primaryKey(),
+    packId: text('pack_id')
+      .notNull()
+      .references(() => promptPacks.id, { onDelete: 'cascade' }),
+    promptId: text('prompt_id')
+      .notNull()
+      .references(() => promptCatalogItems.id, { onDelete: 'cascade' }),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('idx_prompt_pack_items_unique').on(table.packId, table.promptId),
+    index('idx_prompt_pack_items_pack').on(table.packId, table.sortOrder),
   ]
 );

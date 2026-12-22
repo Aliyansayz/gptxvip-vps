@@ -18,6 +18,7 @@ import {
   auditRobotsTxtSafety,
   normalizeSeoSuiteSettings,
 } from '../../../shared/seoSuiteContracts';
+import type { PromptCatalogItemInput } from '../../../shared/mediaAndCatalogContracts';
 import {
   buildEquationWidgetMarkup,
   buildExperimentWidgetMarkup,
@@ -77,17 +78,27 @@ import {
 import {
   createCatalogPrompt,
   createPromptCategory,
+  createPromptPack,
   deleteCatalogPrompt,
   deletePromptCategory,
+  deletePromptPack,
   getCatalogPromptByIdOrSlug,
   getCatalogSeoAudit,
   getPromptCategoryByIdOrSlug,
+  getPromptPackByIdOrSlug,
   listCatalogPrompts,
   listPromptCategories,
+  listPromptPacks,
   seedInitialPromptCatalogMockup,
   updateCatalogPrompt,
   updatePromptCategory,
+  updatePromptPack,
 } from '../services/promptCatalogService';
+import { PROMPT_TYPE_VALUES } from '../../../shared/catalogFacets';
+import {
+  listAllCatalogTools,
+  listCatalogFacetHubEntries,
+} from '../../../shared/catalogRouting';
 import { recordSecurityAuditEvent } from '../security/auditLogger';
 
 const MCP_PROTOCOL_VERSION = '2025-03-26';
@@ -140,6 +151,49 @@ function hasRequiredMcpScope(
       return false;
   }
 }
+
+const MCP_PROMPT_V2_PROPERTIES = {
+  prompt_type: { type: 'string', enum: [...PROMPT_TYPE_VALUES] },
+  difficulty: {
+    type: 'string',
+    enum: ['beginner', 'intermediate', 'advanced'],
+  },
+  requires_upload: { type: 'boolean' },
+  tested_at: { type: 'string' },
+  tested_model_version: { type: 'string' },
+  author_name: { type: 'string' },
+  input_requirements: { type: 'string' },
+  faq: {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        question: { type: 'string' },
+        answer: { type: 'string' },
+      },
+      required: ['question', 'answer'],
+    },
+  },
+  model_variants: {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        model_slug: { type: 'string' },
+        model_name: { type: 'string' },
+        prompt_text: { type: 'string' },
+        negative_prompt: { type: 'string' },
+        aspect_ratio: { type: 'string' },
+        notes: { type: 'string' },
+      },
+      required: ['model_slug', 'prompt_text'],
+    },
+  },
+  use_case_tags: { type: 'array', items: { type: 'string' } },
+  style_tags: { type: 'array', items: { type: 'string' } },
+  subject_tags: { type: 'array', items: { type: 'string' } },
+  occasion_tags: { type: 'array', items: { type: 'string' } },
+} as const;
 
 const MCP_TOOLS: readonly McpToolDefinition[] = [
   {
@@ -1042,6 +1096,7 @@ const MCP_TOOLS: readonly McpToolDefinition[] = [
         preview_image_alt: { type: 'string' },
         before_image_url: { type: 'string' },
         usage_notes: { type: 'string' },
+        ...MCP_PROMPT_V2_PROPERTIES,
         featured: { type: 'boolean' },
         status: { type: 'string', enum: ['draft', 'published', 'archived'] },
         seo_title: { type: 'string' },
@@ -1074,6 +1129,7 @@ const MCP_TOOLS: readonly McpToolDefinition[] = [
         preview_image_alt: { type: 'string' },
         before_image_url: { type: 'string' },
         usage_notes: { type: 'string' },
+        ...MCP_PROMPT_V2_PROPERTIES,
         featured: { type: 'boolean' },
         status: { type: 'string', enum: ['draft', 'published', 'archived'] },
         seo_title: { type: 'string' },
@@ -1088,6 +1144,122 @@ const MCP_TOOLS: readonly McpToolDefinition[] = [
   {
     name: 'delete_catalog_prompt',
     description: 'Delete a prompt item from /catalog.',
+    requiredScope: 'catalog:write',
+    inputSchema: {
+      type: 'object',
+      required: ['id_or_slug'],
+      properties: { id_or_slug: { type: 'string' } },
+    },
+  },
+  {
+    name: 'list_catalog_facets',
+    description:
+      'List catalog facet hubs (use-case, style, subject, occasion) with matched prompt counts and indexability.',
+    requiredScope: 'catalog:read',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        type: {
+          type: 'string',
+          enum: ['use-case', 'style', 'subject', 'occasion'],
+        },
+      },
+    },
+  },
+  {
+    name: 'list_catalog_tools',
+    description: 'List the free prompt tools published at /tools.',
+    requiredScope: 'catalog:read',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'list_catalog_packs',
+    description: 'List curated prompt packs at /catalog/packs.',
+    requiredScope: 'catalog:read',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        status: {
+          type: 'string',
+          enum: ['all', 'draft', 'published', 'archived'],
+        },
+        search: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'get_catalog_pack',
+    description: 'Get a prompt pack by ID or slug with its ordered prompts.',
+    requiredScope: 'catalog:read',
+    inputSchema: {
+      type: 'object',
+      required: ['id_or_slug'],
+      properties: { id_or_slug: { type: 'string' } },
+    },
+  },
+  {
+    name: 'create_catalog_pack',
+    description:
+      'Create a curated prompt pack with SEO metadata and ordered prompt slugs.',
+    requiredScope: 'catalog:write',
+    inputSchema: {
+      type: 'object',
+      required: ['title'],
+      properties: {
+        title: { type: 'string' },
+        slug: { type: 'string' },
+        summary: { type: 'string' },
+        description: { type: 'string' },
+        cover_image_url: { type: 'string' },
+        cover_image_alt: { type: 'string' },
+        badge_text: { type: 'string' },
+        accent_color: { type: 'string' },
+        status: { type: 'string', enum: ['draft', 'published', 'archived'] },
+        featured: { type: 'boolean' },
+        sort_order: { type: 'integer' },
+        prompt_slugs: { type: 'array', items: { type: 'string' } },
+        seo_title: { type: 'string' },
+        seo_description: { type: 'string' },
+        seo_keywords: { type: 'array', items: { type: 'string' } },
+        canonical_url: { type: 'string' },
+        og_image_url: { type: 'string' },
+        robots: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'update_catalog_pack',
+    description: 'Update a prompt pack, its ordered prompt list, and SEO metadata.',
+    requiredScope: 'catalog:write',
+    inputSchema: {
+      type: 'object',
+      required: ['id_or_slug'],
+      properties: {
+        id_or_slug: { type: 'string' },
+        title: { type: 'string' },
+        slug: { type: 'string' },
+        summary: { type: 'string' },
+        description: { type: 'string' },
+        cover_image_url: { type: 'string' },
+        cover_image_alt: { type: 'string' },
+        badge_text: { type: 'string' },
+        accent_color: { type: 'string' },
+        status: { type: 'string', enum: ['draft', 'published', 'archived'] },
+        featured: { type: 'boolean' },
+        sort_order: { type: 'integer' },
+        prompt_slugs: { type: 'array', items: { type: 'string' } },
+        seo_title: { type: 'string' },
+        seo_description: { type: 'string' },
+        seo_keywords: { type: 'array', items: { type: 'string' } },
+        canonical_url: { type: 'string' },
+        og_image_url: { type: 'string' },
+        robots: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'delete_catalog_pack',
+    description: 'Delete a prompt pack and its prompt links.',
     requiredScope: 'catalog:write',
     inputSchema: {
       type: 'object',
@@ -1203,6 +1375,64 @@ async function getBlogPostByIdOrSlug(d1: D1Database, idOrSlug: string) {
     .where(or(eq(blogPosts.id, idOrSlug), eq(blogPosts.slug, idOrSlug)))
     .limit(1);
   return rows[0] ?? null;
+}
+
+function buildPromptV2Patch(
+  args: Record<string, unknown>
+): Partial<PromptCatalogItemInput> {
+  const str = (key: string) =>
+    args[key] !== undefined ? String(args[key]) : undefined;
+  return {
+    promptType:
+      args.prompt_type !== undefined
+        ? (String(args.prompt_type) as PromptCatalogItemInput['promptType'])
+        : undefined,
+    difficulty:
+      args.difficulty !== undefined
+        ? (String(args.difficulty) as PromptCatalogItemInput['difficulty'])
+        : undefined,
+    requiresUpload:
+      typeof args.requires_upload === 'boolean'
+        ? args.requires_upload
+        : undefined,
+    testedAt:
+      args.tested_at !== undefined ? String(args.tested_at) || null : undefined,
+    testedModelVersion: str('tested_model_version'),
+    authorName: str('author_name'),
+    inputRequirements: str('input_requirements'),
+    faq: Array.isArray(args.faq)
+      ? (args.faq as Array<Record<string, unknown>>).map((item) => ({
+          question: String(item.question ?? ''),
+          answer: String(item.answer ?? ''),
+        }))
+      : undefined,
+    modelVariants: Array.isArray(args.model_variants)
+      ? (args.model_variants as Array<Record<string, unknown>>).map((item) => ({
+          modelSlug: String(item.model_slug ?? ''),
+          modelName: item.model_name ? String(item.model_name) : undefined,
+          promptText: String(item.prompt_text ?? ''),
+          negativePrompt: item.negative_prompt
+            ? String(item.negative_prompt)
+            : undefined,
+          aspectRatio: item.aspect_ratio
+            ? String(item.aspect_ratio)
+            : undefined,
+          notes: item.notes ? String(item.notes) : undefined,
+        }))
+      : undefined,
+    useCaseTags: Array.isArray(args.use_case_tags)
+      ? args.use_case_tags.map(String)
+      : undefined,
+    styleTags: Array.isArray(args.style_tags)
+      ? args.style_tags.map(String)
+      : undefined,
+    subjectTags: Array.isArray(args.subject_tags)
+      ? args.subject_tags.map(String)
+      : undefined,
+    occasionTags: Array.isArray(args.occasion_tags)
+      ? args.occasion_tags.map(String)
+      : undefined,
+  };
 }
 
 async function executeMcpToolCall(
@@ -2669,6 +2899,7 @@ async function executeMcpToolCall(
             ? String(args.before_image_url)
             : undefined,
           usageNotes: args.usage_notes ? String(args.usage_notes) : undefined,
+          ...buildPromptV2Patch(args),
           featured:
             args.featured !== undefined ? Boolean(args.featured) : undefined,
           status: args.status as 'draft' | 'published' | 'archived' | undefined,
@@ -2741,6 +2972,7 @@ async function executeMcpToolCall(
               : undefined,
           usageNotes:
             args.usage_notes !== undefined ? String(args.usage_notes) : undefined,
+          ...buildPromptV2Patch(args),
           featured:
             typeof args.featured === 'boolean' ? args.featured : undefined,
           status: args.status as 'draft' | 'published' | 'archived' | undefined,

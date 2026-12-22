@@ -27,8 +27,24 @@ import {
 } from '../../../shared/seoSuiteContracts';
 import { serializeBlogRow } from '../utils/htmlSanitizer';
 import {
+  CATALOG_NEW_PATH,
+  CATALOG_PACKS_ROOT_PATH,
+  CATALOG_TOOLS_ROOT_PATH,
+  CATALOG_TRENDING_PATH,
+  catalogFacetHubPath,
+  catalogModelHubPath,
+  catalogPackPath,
+  catalogToolPath,
+  listAllCatalogTools,
+  listCatalogFacetHubEntries,
+  listCatalogModelHubs,
+  sortPromptsNewest,
+  sortPromptsTrending,
+} from '../../../shared/catalogRouting';
+import {
   listCatalogPrompts,
   listPromptCategories,
+  listPromptPacks,
 } from './promptCatalogService';
 
 function rowToRedirectDto(
@@ -666,8 +682,10 @@ export async function buildDynamicSitemapXml(
           listCatalogPrompts(d1, { publicOnly: true }),
         ]);
 
+        const noindexCategorySlugs = new Set<string>();
         for (const cat of catalogCategories) {
           if (settings.sitemapExcludeNoindex && isNoindexDirective(cat.robots)) {
+            noindexCategorySlugs.add(cat.slug);
             continue;
           }
           pushUrl(`/catalog/${cat.slug}`, {
@@ -684,12 +702,85 @@ export async function buildDynamicSitemapXml(
             continue;
           }
           if (!prompt.categorySlug) continue;
+          if (noindexCategorySlugs.has(prompt.categorySlug)) continue;
           pushUrl(`/catalog/${prompt.categorySlug}/${prompt.slug}`, {
             lastmod: (prompt.updatedAt || today).slice(0, 10),
             changefreq: 'weekly',
             priority: '0.75',
             imageUrl: prompt.previewImageUrl || prompt.ogImageUrl || undefined,
             imageTitle: prompt.previewImageAlt || prompt.title,
+          });
+        }
+
+        // Model hub pages (/catalog/model/:model) for models with published prompts
+        for (const { model, count } of listCatalogModelHubs(catalogPrompts)) {
+          if (count < 1) continue;
+          pushUrl(catalogModelHubPath(model.slug), {
+            changefreq: 'weekly',
+            priority: '0.85',
+          });
+        }
+
+        // Facet hubs: only indexable hubs (enough prompts + unique intro + FAQ)
+        for (const entry of listCatalogFacetHubEntries(catalogPrompts)) {
+          if (!entry.indexable || entry.prompts.length === 0) continue;
+          const newestFacetPrompt = sortPromptsNewest(entry.prompts)[0];
+          pushUrl(catalogFacetHubPath(entry.hub.type, entry.hub.slug), {
+            lastmod: (newestFacetPrompt?.updatedAt || today).slice(0, 10),
+            changefreq: 'weekly',
+            priority: '0.7',
+          });
+        }
+
+        // Curated prompt packs
+        const catalogPacks = await listPromptPacks(d1, { publicOnly: true });
+        for (const pack of catalogPacks) {
+          if (
+            settings.sitemapExcludeNoindex &&
+            isNoindexDirective(pack.robots)
+          ) {
+            continue;
+          }
+          pushUrl(catalogPackPath(pack.slug), {
+            lastmod: (pack.updatedAt || today).slice(0, 10),
+            changefreq: 'weekly',
+            priority: '0.75',
+            imageUrl: pack.coverImageUrl || pack.ogImageUrl || undefined,
+            imageTitle: pack.coverImageAlt || pack.title,
+          });
+        }
+        if (catalogPacks.length > 0) {
+          pushUrl(CATALOG_PACKS_ROOT_PATH, {
+            changefreq: 'weekly',
+            priority: '0.8',
+          });
+        }
+
+        // Free prompt tools (static registry)
+        pushUrl(CATALOG_TOOLS_ROOT_PATH, {
+          changefreq: 'monthly',
+          priority: '0.7',
+        });
+        for (const tool of listAllCatalogTools()) {
+          pushUrl(catalogToolPath(tool.slug), {
+            changefreq: 'monthly',
+            priority: '0.65',
+          });
+        }
+
+        // Freshness hubs
+        if (catalogPrompts.length > 0) {
+          const newest = sortPromptsNewest(catalogPrompts)[0];
+          const trending = sortPromptsTrending(catalogPrompts)[0];
+          pushUrl(CATALOG_NEW_PATH, {
+            lastmod: (newest?.updatedAt || today).slice(0, 10),
+            changefreq: 'daily',
+            priority: '0.8',
+          });
+          pushUrl(CATALOG_TRENDING_PATH, {
+            lastmod: (trending?.updatedAt || today).slice(0, 10),
+            changefreq: 'daily',
+            priority: '0.8',
           });
         }
       }

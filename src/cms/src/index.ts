@@ -3,6 +3,8 @@ import type { CmsWorkerEnv, CmsWorkerVariables } from './env';
 import { attachAdminSession, createAdminAuthRoutes } from './auth/adminAuth';
 import { createPublicBlogRoutes } from './routes/blogRoutes';
 import { createPublicCatalogRoutes } from './routes/catalogRoutes';
+import { createCatalogSeoRoutes } from './routes/catalogSeoRoutes';
+import { createBlogSeoRoutes } from './routes/blogSeoRoutes';
 import { createPublicLeadRoutes } from './routes/leadRoutes';
 import { createAdminRoutes } from './routes/adminRoutes';
 import { createMediaRoutes } from './routes/mediaRoutes';
@@ -172,6 +174,12 @@ export function createCmsApp() {
   app.route('/plugins', createPluginDirectoryRoutes());
   app.route('/mcp', createMcpServerRoutes());
   app.route('/api/mcp', createMcpServerRoutes());
+
+  // Edge-rendered SEO pages + canonical URL redirects for the Prompt Catalog
+  app.route('/', createCatalogSeoRoutes());
+
+  // Edge-rendered SEO pages for the blog (canonical, meta, JSON-LD, real 404s)
+  app.route('/', createBlogSeoRoutes());
 
   // Fall back to Cloudflare Workers Static Assets for any unmatched route (SPA + static JSON)
   app.all('*', async (c) => {

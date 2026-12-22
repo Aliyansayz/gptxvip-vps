@@ -19,13 +19,27 @@ import type {
   CatalogSeoAuditSummaryDto,
   CmsMediaAssetDto,
   PromptCatalogItemDto,
+  PromptCatalogPromptType,
   PromptCategoryDto,
+  PromptDifficulty,
+  PromptPackDto,
   PromptStatus,
 } from '../../shared/mediaAndCatalogContracts';
+import { PROMPT_TYPE_DEFINITIONS } from '../../shared/catalogFacets';
 import { cmsApiClient } from '../../services/cmsApiClient';
 import { AdminMediaGalleryPanel } from './AdminMediaGalleryPanel';
 
-type CatalogSubTab = 'categories' | 'prompts' | 'mockup';
+type CatalogSubTab = 'categories' | 'prompts' | 'packs' | 'mockup';
+
+const inputClass =
+  'min-h-[40px] rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-xs text-white';
+const textareaClass =
+  'w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-xs text-white';
+const splitCsv = (value: string): string[] =>
+  value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
 
 export const AdminPromptCatalogPanel: React.FC = () => {
   const [subTab, setSubTab] = useState<CatalogSubTab>('categories');
@@ -74,6 +88,42 @@ export const AdminPromptCatalogPanel: React.FC = () => {
   const [promptSeoDesc, setPromptSeoDesc] = useState('');
   const [promptSeoKeywords, setPromptSeoKeywords] = useState('');
 
+  // Prompt v2 metadata (facet tags, prompt type, FAQ, model variants)
+  const [promptType, setPromptType] =
+    useState<PromptCatalogPromptType>('identity-edit');
+  const [promptDifficulty, setPromptDifficulty] =
+    useState<PromptDifficulty>('intermediate');
+  const [promptRequiresUpload, setPromptRequiresUpload] = useState(true);
+  const [promptTestedModelVersion, setPromptTestedModelVersion] = useState('');
+  const [promptAuthorName, setPromptAuthorName] = useState(
+    'GPTX Editorial Team'
+  );
+  const [promptInputRequirements, setPromptInputRequirements] = useState('');
+  const [promptUseCaseTags, setPromptUseCaseTags] = useState('');
+  const [promptStyleTags, setPromptStyleTags] = useState('');
+  const [promptSubjectTags, setPromptSubjectTags] = useState('');
+  const [promptOccasionTags, setPromptOccasionTags] = useState('');
+  const [promptFaqJson, setPromptFaqJson] = useState('[]');
+  const [promptVariantsJson, setPromptVariantsJson] = useState('[]');
+
+  // Prompt pack editor state
+  const [packs, setPacks] = useState<PromptPackDto[]>([]);
+  const [editingPackId, setEditingPackId] = useState<string | null>(null);
+  const [packTitle, setPackTitle] = useState('');
+  const [packSlug, setPackSlug] = useState('');
+  const [packSummary, setPackSummary] = useState('');
+  const [packDescription, setPackDescription] = useState('');
+  const [packBadge, setPackBadge] = useState('Prompt Pack');
+  const [packAccent, setPackAccent] = useState('#d8ff38');
+  const [packStatus, setPackStatus] = useState<PromptStatus>('published');
+  const [packFeatured, setPackFeatured] = useState(false);
+  const [packSortOrder, setPackSortOrder] = useState('0');
+  const [packCoverUrl, setPackCoverUrl] = useState('');
+  const [packPromptSlugs, setPackPromptSlugs] = useState('');
+  const [packSeoTitle, setPackSeoTitle] = useState('');
+  const [packSeoDesc, setPackSeoDesc] = useState('');
+  const [packSeoKeywords, setPackSeoKeywords] = useState('');
+
   // R2 Gallery Picker modal target
   const [pickerTarget, setPickerTarget] = useState<
     'categoryCover' | 'promptPreview' | null
@@ -82,13 +132,15 @@ export const AdminPromptCatalogPanel: React.FC = () => {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [cats, items, audit] = await Promise.all([
+      const [cats, items, packItems, audit] = await Promise.all([
         cmsApiClient.listAdminPromptCategories(),
         cmsApiClient.listAdminCatalogPrompts(),
+        cmsApiClient.listAdminPromptPacks().catch(() => []),
         cmsApiClient.getCatalogSeoAudit(),
       ]);
       setCategories(cats);
       setPrompts(items);
+      setPacks(packItems);
       setSeoAudit(audit);
       if (cats.length > 0 && !promptCategoryId) {
         setPromptCategoryId(cats[0].id);
@@ -197,6 +249,18 @@ export const AdminPromptCatalogPanel: React.FC = () => {
     setPromptSeoTitle('');
     setPromptSeoDesc('');
     setPromptSeoKeywords('');
+    setPromptType('identity-edit');
+    setPromptDifficulty('intermediate');
+    setPromptRequiresUpload(true);
+    setPromptTestedModelVersion('');
+    setPromptAuthorName('GPTX Editorial Team');
+    setPromptInputRequirements('');
+    setPromptUseCaseTags('');
+    setPromptStyleTags('');
+    setPromptSubjectTags('');
+    setPromptOccasionTags('');
+    setPromptFaqJson('[]');
+    setPromptVariantsJson('[]');
   };
 
   const selectPrompt = (p: PromptCatalogItemDto) => {
@@ -217,12 +281,38 @@ export const AdminPromptCatalogPanel: React.FC = () => {
     setPromptSeoTitle(p.seoTitle ?? '');
     setPromptSeoDesc(p.seoDescription ?? '');
     setPromptSeoKeywords(p.seoKeywords.join(', '));
+    setPromptType(p.promptType);
+    setPromptDifficulty(p.difficulty);
+    setPromptRequiresUpload(p.requiresUpload);
+    setPromptTestedModelVersion(p.testedModelVersion);
+    setPromptAuthorName(p.authorName);
+    setPromptInputRequirements(p.inputRequirements);
+    setPromptUseCaseTags(p.useCaseTags.join(', '));
+    setPromptStyleTags(p.styleTags.join(', '));
+    setPromptSubjectTags(p.subjectTags.join(', '));
+    setPromptOccasionTags(p.occasionTags.join(', '));
+    setPromptFaqJson(JSON.stringify(p.faq, null, 2));
+    setPromptVariantsJson(JSON.stringify(p.modelVariants, null, 2));
   };
 
   const handleSavePrompt = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promptCategoryId || !promptTitle.trim() || !promptText.trim()) {
       toast.error('Category, prompt title, and prompt text are required');
+      return;
+    }
+    let parsedFaq: unknown;
+    let parsedVariants: unknown;
+    try {
+      parsedFaq = promptFaqJson.trim() ? JSON.parse(promptFaqJson) : [];
+      parsedVariants = promptVariantsJson.trim()
+        ? JSON.parse(promptVariantsJson)
+        : [];
+      if (!Array.isArray(parsedFaq) || !Array.isArray(parsedVariants)) {
+        throw new Error('Expected arrays');
+      }
+    } catch {
+      toast.error('FAQ and model variants must be valid JSON arrays');
       return;
     }
     setSaving(true);
@@ -242,6 +332,18 @@ export const AdminPromptCatalogPanel: React.FC = () => {
         previewImageUrl: promptPreviewUrl.trim() || null,
         previewImageAlt: promptPreviewAlt.trim() || null,
         usageNotes: promptUsageNotes.trim(),
+        promptType,
+        difficulty: promptDifficulty,
+        requiresUpload: promptRequiresUpload,
+        testedModelVersion: promptTestedModelVersion.trim(),
+        authorName: promptAuthorName.trim() || 'GPTX Editorial Team',
+        inputRequirements: promptInputRequirements.trim(),
+        useCaseTags: splitCsv(promptUseCaseTags),
+        styleTags: splitCsv(promptStyleTags),
+        subjectTags: splitCsv(promptSubjectTags),
+        occasionTags: splitCsv(promptOccasionTags),
+        faq: parsedFaq,
+        modelVariants: parsedVariants,
         status: promptStatus,
         featured: promptFeatured,
         seoTitle: promptSeoTitle.trim() || null,
@@ -264,12 +366,85 @@ export const AdminPromptCatalogPanel: React.FC = () => {
     }
   };
 
+  const resetPackForm = () => {
+    setEditingPackId(null);
+    setPackTitle('');
+    setPackSlug('');
+    setPackSummary('');
+    setPackDescription('');
+    setPackBadge('Prompt Pack');
+    setPackAccent('#d8ff38');
+    setPackStatus('published');
+    setPackFeatured(false);
+    setPackSortOrder('0');
+    setPackCoverUrl('');
+    setPackPromptSlugs('');
+    setPackSeoTitle('');
+    setPackSeoDesc('');
+    setPackSeoKeywords('');
+  };
+
+  const selectPack = (pack: PromptPackDto) => {
+    setEditingPackId(pack.id);
+    setPackTitle(pack.title);
+    setPackSlug(pack.slug);
+    setPackSummary(pack.summary);
+    setPackDescription(pack.description);
+    setPackBadge(pack.badgeText);
+    setPackAccent(pack.accentColor);
+    setPackStatus(pack.status);
+    setPackFeatured(pack.featured);
+    setPackSortOrder(String(pack.sortOrder));
+    setPackCoverUrl(pack.coverImageUrl ?? '');
+    setPackPromptSlugs(pack.promptSlugs.join(', '));
+    setPackSeoTitle(pack.seoTitle ?? '');
+    setPackSeoDesc(pack.seoDescription ?? '');
+    setPackSeoKeywords(pack.seoKeywords.join(', '));
+  };
+
+  const handleSavePack = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!packTitle.trim()) {
+      toast.error('Pack title is required');
+      return;
+    }
+    setSaving(true);
+    try {
+      const payload = {
+        title: packTitle.trim(),
+        slug: packSlug.trim() || undefined,
+        summary: packSummary.trim(),
+        description: packDescription.trim(),
+        badgeText: packBadge.trim() || 'Prompt Pack',
+        accentColor: packAccent.trim() || '#d8ff38',
+        status: packStatus,
+        featured: packFeatured,
+        sortOrder: Number(packSortOrder) || 0,
+        coverImageUrl: packCoverUrl.trim() || null,
+        promptSlugs: splitCsv(packPromptSlugs),
+        seoTitle: packSeoTitle.trim() || null,
+        seoDescription: packSeoDesc.trim() || null,
+        seoKeywords: splitCsv(packSeoKeywords),
+      };
+      const saved = editingPackId
+        ? await cmsApiClient.updatePromptPack(editingPackId, payload)
+        : await cmsApiClient.createPromptPack(payload);
+      toast.success(`Saved prompt pack /catalog/packs/${saved.slug}`);
+      resetPackForm();
+      await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Save failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSeedMockup = async () => {
     setSaving(true);
     try {
       const res = await cmsApiClient.seedPromptCatalogMockup();
       toast.success(
-        `Seeded ${res.categoriesCreated} categories and ${res.promptsCreated} starter prompts`
+        `Seeded ${res.categoriesCreated} categories, ${res.promptsCreated} prompts and ${res.packsCreated} packs`
       );
       await loadAll();
     } catch (err) {
@@ -341,6 +516,7 @@ export const AdminPromptCatalogPanel: React.FC = () => {
             [
               ['categories', `Categories (${categories.length})`],
               ['prompts', `Prompts (${prompts.length})`],
+              ['packs', `Packs (${packs.length})`],
               ['mockup', 'Initial Mockup & SEO Preview'],
             ] as Array<[CatalogSubTab, string]>
           ).map(([id, label]) => (
@@ -749,6 +925,110 @@ export const AdminPromptCatalogPanel: React.FC = () => {
               />
             </div>
 
+            <div className="space-y-2.5 border-t border-zinc-800 pt-3">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#d8ff38]">
+                Prompt Type, Facets &amp; Model Metadata
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <select
+                  value={promptType}
+                  onChange={(e) =>
+                    setPromptType(e.target.value as PromptCatalogPromptType)
+                  }
+                  className={inputClass}
+                >
+                  {PROMPT_TYPE_DEFINITIONS.map((definition) => (
+                    <option key={definition.value} value={definition.value}>
+                      {definition.label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={promptDifficulty}
+                  onChange={(e) =>
+                    setPromptDifficulty(e.target.value as PromptDifficulty)
+                  }
+                  className={inputClass}
+                >
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+                <input
+                  type="text"
+                  value={promptTestedModelVersion}
+                  onChange={(e) => setPromptTestedModelVersion(e.target.value)}
+                  placeholder="Tested model version (e.g. GPT Image 1.5)"
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  value={promptAuthorName}
+                  onChange={(e) => setPromptAuthorName(e.target.value)}
+                  placeholder="Author name"
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  value={promptInputRequirements}
+                  onChange={(e) => setPromptInputRequirements(e.target.value)}
+                  placeholder="Input requirements (photo quality, lighting, etc.)"
+                  className={`${inputClass} sm:col-span-2`}
+                />
+                <input
+                  type="text"
+                  value={promptUseCaseTags}
+                  onChange={(e) => setPromptUseCaseTags(e.target.value)}
+                  placeholder="Use-case tags (ai-headshots, social-ads…)"
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  value={promptStyleTags}
+                  onChange={(e) => setPromptStyleTags(e.target.value)}
+                  placeholder="Style tags (studio-lighting, film-look…)"
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  value={promptSubjectTags}
+                  onChange={(e) => setPromptSubjectTags(e.target.value)}
+                  placeholder="Subject tags (men, women, couples, pets…)"
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  value={promptOccasionTags}
+                  onChange={(e) => setPromptOccasionTags(e.target.value)}
+                  placeholder="Occasion tags (christmas, halloween, diwali…)"
+                  className={inputClass}
+                />
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={promptRequiresUpload}
+                  onChange={(e) => setPromptRequiresUpload(e.target.checked)}
+                  className="accent-[#d8ff38]"
+                />
+                <span>Requires a reference photo upload</span>
+              </label>
+              <textarea
+                rows={3}
+                value={promptFaqJson}
+                onChange={(e) => setPromptFaqJson(e.target.value)}
+                placeholder='FAQ JSON: [{"question":"…","answer":"…"}]'
+                className={`${textareaClass} font-mono`}
+              />
+              <textarea
+                rows={3}
+                value={promptVariantsJson}
+                onChange={(e) => setPromptVariantsJson(e.target.value)}
+                placeholder='Model variants JSON: [{"modelSlug":"chatgpt","promptText":"…"}]'
+                className={`${textareaClass} font-mono`}
+              />
+            </div>
+
             <div className="flex flex-wrap gap-2">
               <input
                 type="text"
@@ -809,6 +1089,200 @@ export const AdminPromptCatalogPanel: React.FC = () => {
               >
                 <Save className="h-3.5 w-3.5" />
                 <span>{editingPromptId ? 'Update Prompt' : 'Publish Prompt'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : subTab === 'packs' ? (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+          <div className="xl:col-span-2 max-h-[720px] space-y-2.5 overflow-y-auto pr-1">
+            {packs.map((pack) => (
+              <div
+                key={pack.id}
+                onClick={() => selectPack(pack)}
+                className={`cursor-pointer rounded-2xl border p-4 transition-colors ${
+                  editingPackId === pack.id
+                    ? 'border-[#d8ff38] bg-[#d8ff38]/10'
+                    : 'border-zinc-800 bg-zinc-900/60 hover:border-zinc-700'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-white">
+                      {pack.title}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-[#d8ff38]">
+                      /catalog/packs/{pack.slug} ·{' '}
+                      {pack.promptCount ?? pack.promptSlugs.length} prompts
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void cmsApiClient.deletePromptPack(pack.id).then(() => {
+                        toast.success('Prompt pack deleted');
+                        void loadAll();
+                      });
+                    }}
+                    className="cursor-pointer rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/15"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+            {packs.length === 0 && (
+              <p className="rounded-2xl border border-dashed border-zinc-700 p-6 text-center text-xs text-zinc-400">
+                No prompt packs yet. Create one on the right or seed starter
+                libraries.
+              </p>
+            )}
+          </div>
+
+          <form
+            onSubmit={handleSavePack}
+            className="xl:col-span-3 space-y-4 rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Plus className="h-4 w-4 text-[#d8ff38]" />
+                <span>
+                  {editingPackId
+                    ? 'Edit Prompt Pack'
+                    : 'Create Prompt Pack (/catalog/packs/:slug)'}
+                </span>
+              </div>
+              {editingPackId && (
+                <button
+                  type="button"
+                  onClick={resetPackForm}
+                  className="cursor-pointer text-xs text-[#d8ff38] hover:underline"
+                >
+                  + New Pack
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input
+                required
+                type="text"
+                value={packTitle}
+                onChange={(e) => setPackTitle(e.target.value)}
+                placeholder="Pack title"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={packSlug}
+                onChange={(e) => setPackSlug(e.target.value)}
+                placeholder="Slug (auto if blank)"
+                className={`${inputClass} font-mono`}
+              />
+              <input
+                type="text"
+                value={packBadge}
+                onChange={(e) => setPackBadge(e.target.value)}
+                placeholder="Badge label"
+                className={inputClass}
+              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={packAccent}
+                  onChange={(e) => setPackAccent(e.target.value)}
+                  className="h-[40px] w-12 rounded-xl border border-zinc-700 bg-zinc-950 p-1"
+                />
+                <select
+                  value={packStatus}
+                  onChange={(e) => setPackStatus(e.target.value as PromptStatus)}
+                  className={`${inputClass} flex-1`}
+                >
+                  <option value="published">Published (Live)</option>
+                  <option value="draft">Draft</option>
+                  <option value="archived">Archived</option>
+                </select>
+                <input
+                  type="number"
+                  value={packSortOrder}
+                  onChange={(e) => setPackSortOrder(e.target.value)}
+                  placeholder="Order"
+                  className={`${inputClass} w-24`}
+                />
+              </div>
+            </div>
+
+            <input
+              type="text"
+              value={packSummary}
+              onChange={(e) => setPackSummary(e.target.value)}
+              placeholder="Short summary"
+              className={`${inputClass} w-full`}
+            />
+            <textarea
+              rows={3}
+              value={packDescription}
+              onChange={(e) => setPackDescription(e.target.value)}
+              placeholder="Pack description"
+              className={textareaClass}
+            />
+            <input
+              type="text"
+              value={packCoverUrl}
+              onChange={(e) => setPackCoverUrl(e.target.value)}
+              placeholder="Cover image URL (/media/gallery/...)"
+              className={`${inputClass} w-full`}
+            />
+            <textarea
+              rows={3}
+              value={packPromptSlugs}
+              onChange={(e) => setPackPromptSlugs(e.target.value)}
+              placeholder="Prompt slugs (comma-separated, in display order)"
+              className={`${textareaClass} font-mono`}
+            />
+
+            <div className="grid grid-cols-1 gap-2 border-t border-zinc-800 pt-3 sm:grid-cols-2">
+              <input
+                type="text"
+                value={packSeoTitle}
+                onChange={(e) => setPackSeoTitle(e.target.value)}
+                placeholder="SEO title"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={packSeoKeywords}
+                onChange={(e) => setPackSeoKeywords(e.target.value)}
+                placeholder="SEO keywords (comma-separated)"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={packSeoDesc}
+                onChange={(e) => setPackSeoDesc(e.target.value)}
+                placeholder="SEO meta description"
+                className={`${inputClass} sm:col-span-2`}
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={packFeatured}
+                  onChange={(e) => setPackFeatured(e.target.checked)}
+                  className="accent-[#d8ff38]"
+                />
+                <span>Featured pack</span>
+              </label>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl bg-[#d8ff38] px-5 text-xs font-bold text-black"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span>{editingPackId ? 'Update Pack' : 'Create Pack'}</span>
               </button>
             </div>
           </form>

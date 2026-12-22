@@ -17,6 +17,7 @@ import type {
   SvgVisualComponentResource,
 } from '../shared/cmsPluginContracts';
 import { cmsApiClient } from '../services/cmsApiClient';
+import { applyDocumentSeo } from '../utils/catalogSeoHead';
 import { Navbar } from '../rootHomePage/Navbar';
 import { Footer } from '../rootHomePage/Footer';
 import { GdprConsentBanner } from '../legal/GdprConsentBanner';
@@ -118,7 +119,6 @@ export const BlogApp: React.FC = () => {
       setActiveHybridWidgets({});
       setActiveJsonLd(null);
       setArticleError(null);
-      document.title = 'Blog — GPTX.VIP';
       return;
     }
 
@@ -163,6 +163,69 @@ export const BlogApp: React.FC = () => {
     setActiveSlug(slug);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleBlogLinkClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    slug: string | null
+  ) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    navigateSlug(slug);
+  };
+
+  // Keep blog index head metadata / JSON-LD in sync on client-side navigation.
+  useEffect(() => {
+    if (activeSlug || typeof window === 'undefined') return;
+    const origin = window.location.origin;
+    const description =
+      'Guides, prompt breakdowns, and before/after workflows for ChatGPT, Gemini, Nano Banana, and AI photo editing.';
+    applyDocumentSeo(
+      {
+        title: 'AI Photo Editing & Prompt Engineering Blog | GPTX.VIP',
+        description,
+        canonicalUrl: `${origin}/blog`,
+        robots: 'index, follow, max-image-preview:large',
+        keywords: [
+          'ai photo editing blog',
+          'prompt engineering guides',
+          'chatgpt photo editing prompts',
+          'gemini photo prompts',
+          'nano banana prompts',
+        ],
+        imageUrl: `${origin}/images/og-preview.png`,
+        imageAlt: 'GPTX.VIP Blog',
+        ogType: 'website',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        name: 'GPTX.VIP Blog',
+        description,
+        url: `${origin}/blog`,
+        inLanguage: 'en-US',
+        blogPost: articles.map((article) => ({
+          '@type': 'BlogPosting',
+          headline: article.seoTitle || article.title,
+          description:
+            article.seoDescription || article.excerpt || article.subtitle,
+          url: article.canonicalUrl || `${origin}/blog/${article.slug}`,
+          datePublished: article.publishedAt || article.createdAt,
+          dateModified:
+            article.updatedAt || article.publishedAt || article.createdAt,
+          author: { '@type': 'Person', name: article.authorName },
+        })),
+      }
+    );
+  }, [activeSlug, articles]);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -231,13 +294,13 @@ export const BlogApp: React.FC = () => {
               <p className="text-sm text-slate-600">
                 {articleError || 'This article may have been unpublished or moved.'}
               </p>
-              <button
-                type="button"
-                onClick={() => navigateSlug(null)}
+              <a
+                href="/blog"
+                onClick={(event) => handleBlogLinkClick(event, null)}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-white hover:bg-[#343edb] transition-colors cursor-pointer"
               >
                 Back to all articles
-              </button>
+              </a>
             </div>
           ) : (
             <BlogArticleReader
@@ -391,8 +454,11 @@ export const BlogApp: React.FC = () => {
               <div className="mt-10 space-y-12">
                 {/* Featured Story */}
                 {featuredArticle && (
-                  <article
-                    onClick={() => navigateSlug(featuredArticle.slug)}
+                  <a
+                    href={`/blog/${encodeURIComponent(featuredArticle.slug)}`}
+                    onClick={(event) =>
+                      handleBlogLinkClick(event, featuredArticle.slug)
+                    }
                     className="group grid cursor-pointer overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-xs transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lg lg:grid-cols-12"
                   >
                     <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-7">
@@ -457,16 +523,19 @@ export const BlogApp: React.FC = () => {
                         </div>
                       )}
                     </div>
-                  </article>
+                  </a>
                 )}
 
                 {/* Article Grid */}
                 {gridArticles.length > 0 && (
                   <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {gridArticles.map((post) => (
-                      <article
+                      <a
                         key={post.id}
-                        onClick={() => navigateSlug(post.slug)}
+                        href={`/blog/${encodeURIComponent(post.slug)}`}
+                        onClick={(event) =>
+                          handleBlogLinkClick(event, post.slug)
+                        }
                         className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-xs transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
                       >
                         {post.coverImageUrl && (
@@ -516,7 +585,7 @@ export const BlogApp: React.FC = () => {
                             </span>
                           </div>
                         </div>
-                      </article>
+                      </a>
                     ))}
                   </div>
                 )}

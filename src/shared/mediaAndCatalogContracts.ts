@@ -121,6 +121,34 @@ export interface PromptCategoryInput {
   robots?: string;
 }
 
+export type PromptCatalogPromptType =
+  | 'identity-edit'
+  | 'before-after'
+  | 'style-transform'
+  | 'commercial-output'
+  | 'typographic-ad'
+  | 'seasonal-event'
+  | 'model-variant-set'
+  | 'workflow-recipe'
+  | 'prompt-pack'
+  | 'visual-productivity';
+
+export type PromptDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export interface CatalogFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface CatalogModelVariant {
+  modelSlug: string;
+  modelName?: string;
+  promptText: string;
+  negativePrompt?: string;
+  aspectRatio?: string;
+  notes?: string;
+}
+
 export interface PromptCatalogItemDto {
   id: string;
   categoryId: string;
@@ -137,6 +165,19 @@ export interface PromptCatalogItemDto {
   previewImageAlt: string | null;
   beforeImageUrl: string | null;
   usageNotes: string;
+  promptType: PromptCatalogPromptType;
+  difficulty: PromptDifficulty;
+  requiresUpload: boolean;
+  testedAt: string | null;
+  testedModelVersion: string;
+  authorName: string;
+  inputRequirements: string;
+  faq: CatalogFaqItem[];
+  modelVariants: CatalogModelVariant[];
+  useCaseTags: string[];
+  styleTags: string[];
+  subjectTags: string[];
+  occasionTags: string[];
   copyCount: number;
   featured: boolean;
   status: PromptStatus;
@@ -165,8 +206,69 @@ export interface PromptCatalogItemInput {
   previewImageAlt?: string | null;
   beforeImageUrl?: string | null;
   usageNotes?: string;
+  promptType?: PromptCatalogPromptType;
+  difficulty?: PromptDifficulty;
+  requiresUpload?: boolean;
+  testedAt?: string | null;
+  testedModelVersion?: string;
+  authorName?: string;
+  inputRequirements?: string;
+  faq?: CatalogFaqItem[];
+  modelVariants?: CatalogModelVariant[];
+  useCaseTags?: string[];
+  styleTags?: string[];
+  subjectTags?: string[];
+  occasionTags?: string[];
   featured?: boolean;
   status?: PromptStatus;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  seoKeywords?: string[];
+  canonicalUrl?: string | null;
+  ogImageUrl?: string | null;
+  robots?: string;
+}
+
+export interface PromptPackDto {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  description: string;
+  coverImageUrl: string | null;
+  coverImageAlt: string | null;
+  badgeText: string;
+  accentColor: string;
+  status: PromptStatus;
+  featured: boolean;
+  sortOrder: number;
+  promptCount?: number;
+  promptSlugs: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  seoKeywords: string[];
+  canonicalUrl: string | null;
+  ogImageUrl: string | null;
+  robots: string;
+  sourceType: 'admin_ui' | 'mcp_agent' | 'app_builtin';
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PromptPackInput {
+  slug?: string;
+  title: string;
+  summary?: string;
+  description?: string;
+  coverImageUrl?: string | null;
+  coverImageAlt?: string | null;
+  badgeText?: string;
+  accentColor?: string;
+  status?: PromptStatus;
+  featured?: boolean;
+  sortOrder?: number;
+  promptSlugs?: string[];
   seoTitle?: string | null;
   seoDescription?: string | null;
   seoKeywords?: string[];

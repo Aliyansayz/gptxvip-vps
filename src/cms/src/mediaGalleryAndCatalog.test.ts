@@ -482,6 +482,273 @@ test('Prompt Catalog (/catalog), starter mockup seeding, MCP tools, and SEO site
   assert.ok(!sitemapXml.includes('/agents'));
 });
 
+test('Edge SEO rendering: canonical URLs, model hubs, redirects, 404s, and blog article HTML', async () => {
+  const app = createCmsApp();
+  const { env } = createTestEnv();
+  const cookie = await loginAsAdmin(app, env);
+
+  const shellHtml = `<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>GPTX.VIP — Curated AI Photo Editing &amp; Visual Prompt Catalog</title>
+  <meta name="description" content="Old homepage description" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://gptx.vip/" />
+  <meta property="og:title" content="Old OG Title" />
+  <meta property="og:url" content="https://gptx.vip/" />
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/assets/main.js"></script>
+</body>
+</html>`;
+  env.ASSETS = {
+    fetch: async () =>
+      new Response(shellHtml, {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      }),
+  } as unknown as Fetcher;
+
+  // Seed starter catalog
+  const seedRes = await app.request('/api/catalog', {}, env);
+  assert.equal(seedRes.status, 200);
+  const catalog = (await seedRes.json()) as {
+    categories: Array<{ slug: string; name: string }>;
+    prompts: Array<{
+      slug: string;
+      title: string;
+      categorySlug: string;
+      modelTags: string[];
+    }>;
+  };
+  const seedPrompt = catalog.prompts.find((p) => p.categorySlug);
+  assert.ok(seedPrompt);
+
+  // Model hub APIs
+  const hubsRes = await app.request('/api/catalog/models', {}, env);
+  assert.equal(hubsRes.status, 200);
+  const hubs = (await hubsRes.json()) as {
+    models: Array<{ slug: string; promptCount: number }>;
+  };
+  assert.ok(hubs.models.some((m) => m.slug === 'gemini' && m.promptCount > 0));
+  assert.ok(hubs.models.some((m) => m.slug === 'chatgpt'));
+
+  const geminiRes = await app.request('/api/catalog/models/gemini', {}, env);
+  assert.equal(geminiRes.status, 200);
+  const geminiHub = (await geminiRes.json()) as {
+    prompts: Array<{ slug: string }>;
+    seo: { canonicalUrl: string; title: string; robots: string };
+    jsonLd: { '@type': string };
+  };
+  assert.ok(geminiHub.prompts.length > 0);
+  assert.equal(
+    geminiHub.seo.canonicalUrl,
+    'http://localhost:3000/catalog/model/gemini'
+  );
+  assert.equal(geminiHub.jsonLd['@type'], 'CollectionPage');
+
+  const missingModelApi = await app.request(
+    '/api/catalog/models/not-a-real-model',
+    {},
+    env
+  );
+  assert.equal(missingModelApi.status, 404);
+
+  // Catalog index edge HTML: injected title, canonical, robots, JSON-LD, crawlable links
+  const indexRes = await app.request('/catalog', {}, env);
+  assert.equal(indexRes.status, 200);
+  assert.ok(indexRes.headers.get('content-type')?.includes('text/html'));
+  const indexHtml = await indexRes.text();
+  assert.ok(
+    indexHtml.includes(
+      '<title>AI Photo Editing Prompts — ChatGPT, Gemini &amp; Nano Banana | GPTX.VIP</title>'
+    )
+  );
+  assert.ok(
+    indexHtml.includes(
+      '<link rel="canonical" href="http://localhost:3000/catalog" />'
+    )
+  );
+  assert.ok(indexHtml.includes('content="Old homepage description"') === false);
+  assert.ok(indexHtml.includes('href="https://gptx.vip/"') === false);
+  assert.ok(
+    indexHtml.includes('name="robots" content="index, follow, max-image-preview:large"')
+  );
+  assert.ok(indexHtml.includes('id="gptx-route-jsonld"'));
+  assert.ok(indexHtml.includes('BreadcrumbList'));
+  assert.ok(indexHtml.includes('href="/catalog/model/gemini"'));
+  assert.ok(indexHtml.includes('id="root"><main>'));
+
+  // Model hub page edge HTML
+  const modelPageRes = await app.request('/catalog/model/gemini', {}, env);
+  assert.equal(modelPageRes.status, 200);
+  const modelPageHtml = await modelPageRes.text();
+  assert.ok(
+    modelPageHtml.includes(
+      '<link rel="canonical" href="http://localhost:3000/catalog/model/gemini" />'
+    )
+  );
+  assert.ok(modelPageHtml.includes('Gemini Photo Editing Prompts'));
+  assert.ok(modelPageHtml.includes('href="/catalog/model/chatgpt"'));
+
+  // Canonical redirects
+  const pluralModelRes = await app.request('/catalog/models/gemini', {}, env);
+  assert.equal(pluralModelRes.status, 301);
+  assert.ok(
+    pluralModelRes.headers.get('location')?.endsWith('/catalog/model/gemini')
+  );
+
+  const slashRes = await app.request('/catalog/', {}, env);
+  assert.equal(slashRes.status, 301);
+  assert.ok(slashRes.headers.get('location')?.endsWith('/catalog'));
+
+  const aliasRes = await app.request(
+    `/prompts/${seedPrompt.slug}`,
+    {},
+    env
+  );
+  assert.equal(aliasRes.status, 301);
+  assert.ok(
+    aliasRes.headers
+      .get('location')
+      ?.endsWith(`/catalog/${seedPrompt.categorySlug}/${seedPrompt.slug}`)
+  );
+
+  const wrongCategoryRes = await app.request(
+    `/catalog/not-the-right-library/${seedPrompt.slug}`,
+    {},
+    env
+  );
+  assert.equal(wrongCategoryRes.status, 301);
+  assert.ok(
+    wrongCategoryRes.headers
+      .get('location')
+      ?.endsWith(`/catalog/${seedPrompt.categorySlug}/${seedPrompt.slug}`)
+  );
+
+  // Prompt page edge HTML
+  const canonicalPromptPath = `/catalog/${seedPrompt.categorySlug}/${seedPrompt.slug}`;
+  const promptPageRes = await app.request(canonicalPromptPath, {}, env);
+  assert.equal(promptPageRes.status, 200);
+  const promptPageHtml = await promptPageRes.text();
+  assert.ok(
+    promptPageHtml.includes(
+      `<link rel="canonical" href="http://localhost:3000${canonicalPromptPath}" />`
+    )
+  );
+  assert.ok(promptPageHtml.includes('CreativeWork'));
+  assert.ok(promptPageHtml.includes('BreadcrumbList'));
+
+  // Discovery hubs
+  for (const path of ['/catalog/new', '/catalog/trending']) {
+    const res = await app.request(path, {}, env);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(
+      html.includes(`<link rel="canonical" href="http://localhost:3000${path}" />`)
+    );
+  }
+
+  // Real 404 status + noindex for unknown catalog paths
+  const notFoundRes = await app.request(
+    '/catalog/definitely-missing-library',
+    {},
+    env
+  );
+  assert.equal(notFoundRes.status, 404);
+  assert.equal(notFoundRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const notFoundHtml = await notFoundRes.text();
+  assert.ok(notFoundHtml.includes('Page not found'));
+  assert.ok(notFoundHtml.includes('name="robots" content="noindex, nofollow"'));
+
+  // Sitemap includes new model and discovery hubs
+  const sitemapRes = await app.request('/sitemap.xml', {}, env);
+  const sitemapXml = await sitemapRes.text();
+  assert.ok(
+    sitemapXml.includes('http://localhost:3000/catalog/model/gemini</loc>')
+  );
+  assert.ok(sitemapXml.includes('http://localhost:3000/catalog/new</loc>'));
+  assert.ok(
+    sitemapXml.includes('http://localhost:3000/catalog/trending</loc>')
+  );
+
+  // Blog article creation + edge rendering
+  const createArticleRes = await app.request(
+    '/api/admin/blog',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({
+        title: 'AI Photo Editing Prompt Guide',
+        slug: 'ai-photo-editing-prompt-guide',
+        subtitle: 'How to get studio-grade edits from reference photos',
+        excerpt: 'A practical guide to identity-locked AI photo editing prompts.',
+        status: 'published',
+        category: 'Guides',
+        tags: ['chatgpt', 'photo-editing'],
+        seoTags: ['chatgpt photo editing prompts'],
+        coverImageUrl: '/images/og-preview.png',
+        canonicalUrl:
+          'http://localhost:3000/blog/ai-photo-editing-prompt-guide',
+        contentHtml:
+          '<h2>Why prompts matter</h2><p>Attach a clear reference photo and describe the light.</p><p>{{svg:demo-wave}}</p>',
+      }),
+    },
+    env
+  );
+  assert.equal(createArticleRes.status, 201);
+
+  const blogIndexRes = await app.request('/blog', {}, env);
+  assert.equal(blogIndexRes.status, 200);
+  const blogIndexHtml = await blogIndexRes.text();
+  assert.ok(
+    blogIndexHtml.includes(
+      '<link rel="canonical" href="http://localhost:3000/blog" />'
+    )
+  );
+  assert.ok(
+    blogIndexHtml.includes(
+      'href="/blog/ai-photo-editing-prompt-guide"'
+    )
+  );
+  assert.ok(blogIndexHtml.includes('AI Photo Editing &amp; Prompt Engineering Blog'));
+
+  const blogArticleRes = await app.request(
+    '/blog/ai-photo-editing-prompt-guide',
+    {},
+    env
+  );
+  assert.equal(blogArticleRes.status, 200);
+  const blogArticleHtml = await blogArticleRes.text();
+  assert.ok(
+    blogArticleHtml.includes(
+      '<link rel="canonical" href="http://localhost:3000/blog/ai-photo-editing-prompt-guide" />'
+    )
+  );
+  assert.ok(blogArticleHtml.includes('<h1>AI Photo Editing Prompt Guide</h1>'));
+  assert.ok(blogArticleHtml.includes('id="gptx-route-jsonld"'));
+  assert.ok(blogArticleHtml.includes('TechArticle'));
+  assert.ok(blogArticleHtml.includes('Why prompts matter'));
+  assert.ok(!blogArticleHtml.includes('{{svg:demo-wave}}'));
+  assert.ok(blogArticleHtml.includes('og:type" content="article"'));
+
+  const blogSlashRes = await app.request('/blog/', {}, env);
+  assert.equal(blogSlashRes.status, 301);
+  assert.ok(blogSlashRes.headers.get('location')?.endsWith('/blog'));
+
+  const missingArticleRes = await app.request(
+    '/blog/does-not-exist-anywhere',
+    {},
+    env
+  );
+  assert.equal(missingArticleRes.status, 404);
+  assert.equal(missingArticleRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const missingArticleHtml = await missingArticleRes.text();
+  assert.ok(missingArticleHtml.includes('Article not found'));
+});
+
 function buildSyntheticTexturedRgba(
   width: number,
   height: number
